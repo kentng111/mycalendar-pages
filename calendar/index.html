@@ -53,6 +53,8 @@
   .btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px}
   .btn:hover{background:#f3f2ef}
   .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto}
+  #presetSel{max-width:130px;padding:5px 6px;margin-left:auto;margin-right:-2px;color:var(--text)}
+  #presetSel + .seg{margin-left:0}
   .seg button{border:none;background:var(--panel);padding:5px 12px}
   .seg button.on{background:var(--accent);color:#fff}
   #app.nosb #side{display:none}
@@ -151,6 +153,21 @@
   .sr .sd{width:96px;flex:none;font-size:11.5px;color:var(--muted)}
   .sr .st{flex:1}
 
+  /* 設定画面 */
+  #setBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:60}
+  .setp{background:var(--panel);border-radius:12px;width:min(520px,96vw);height:min(720px,92vh);overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  .setp h3{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:16px 0 8px;font-weight:600}
+  .sethead{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:10px}
+  .stabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+  .stab{border:none;background:none;padding:5px 10px;border-radius:14px;color:var(--text)}
+  .stab.on{background:var(--accent);color:#fff}
+  .sgrp[hidden]{display:none}
+  .lk{display:block;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;text-decoration:none;color:var(--text);background:var(--bg)}
+  .lk:hover{filter:brightness(.97)}
+  .lk-t{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lk-d{font-size:11.5px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .lk-u{font-size:10.5px;color:var(--accent);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   /* 予定一覧 */
   .ag{flex:1;overflow:auto;padding-bottom:30px}
   .ag-d{position:sticky;top:0;z-index:1;background:var(--bg);padding:8px 14px 4px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line2);cursor:pointer}
@@ -224,37 +241,8 @@
     <div class="hint" style="margin-bottom:6px">右のスライダーで予定の濃さ（左ほど半透明）</div>
     <div id="presetBar" class="pbar"></div>
     <div id="calList"></div>
-    <h3>他のGoogleアカウント</h3>
-    <div id="acctList"></div>
-    <button class="small-btn" id="addAcct">＋ アカウントを追加</button>
-    <div class="hint" id="acctInfo" style="margin-top:6px"></div>
-    <h3>キーワード色分け</h3>
-    <div class="hint" style="margin-bottom:8px">件名に含まれる語で色を上書き（上ほど優先）</div>
-    <div id="ruleList"></div>
-    <button class="small-btn" id="addRule">＋ ルールを追加</button>
-    <h3>表示</h3>
-    <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
-    <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
-    <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
-    <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
-    <div class="opt-sel"><span>テーマ</span><select id="optTheme"><option value="auto">自動（端末に合わせる）</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
-    <div class="opt-sel"><span>週の開始</span><select id="optWS"><option value="1">月曜</option><option value="0">日曜</option></select></div>
-    <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
-    <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける（全体）</label>
-    <div class="opt-sel"><span>枠の色（全体）</span><input type="color" id="optFrame"></div>
-    <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
-    <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
-    <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
-    <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
-    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動</div>
-    <h3>通知</h3>
-    <div class="opt-sel"><span>新しい予定の通知</span><select id="optNewRem"></select></div>
-    <div class="hint" id="notifyInfo" style="margin-top:6px"></div>
-    <h3>ログイン</h3>
-    <button class="small-btn" id="logoutBtn">ログアウト（この端末の保存データも消す）</button>
-    <h3>メモ</h3>
-    <div class="hint">色・チェックはこのアプリにだけ保存され、Googleカレンダー側や他の人の表示は変わりません。<br>
-      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索</div>
+    <h3>設定</h3>
+    <button class="small-btn" id="openSet">⚙ 設定を開く</button>
   </aside>
   <div id="sideBg"></div>
   <main id="main">
@@ -264,6 +252,7 @@
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
       <span class="title" id="title"></span>
+      <select class="btn" id="presetSel" title="表示セット"></select>
       <div class="seg">
         <button data-v="day">日</button>
         <button data-v="week" class="on">週</button>
@@ -271,12 +260,58 @@
         <button data-v="agenda">一覧</button>
       </div>
       <button class="btn primary" id="newBtn">＋ 予定</button>
+      <button class="btn" id="setBtn" title="設定">⚙</button>
       <span id="status"></span>
     </div>
     <div id="view"></div>
   </main>
 </div>
 
+  <div id="setBg"><div id="setPanel" class="setp">
+    <div class="sethead"><b>設定</b><button class="x" id="setClose" title="閉じる" style="font-size:20px">×</button></div>
+    <div class="stabs"><button class="stab on" data-st="disp">表示</button><button class="stab" data-st="color">色・枠</button><button class="stab" data-st="notif">通知</button><button class="stab" data-st="acct">アカウント</button><button class="stab" data-st="memo">その他</button></div>
+    <div class="sgrp" data-g="disp">
+    <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
+    <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
+    <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
+    <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
+    <div class="opt-sel"><span>テーマ</span><select id="optTheme"><option value="auto">自動（端末に合わせる）</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
+    <div class="opt-sel"><span>週の開始</span><select id="optWS"><option value="1">月曜</option><option value="0">日曜</option></select></div>
+    <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
+    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動</div>
+    </div>
+    <div class="sgrp" data-g="color" hidden>
+    <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける（全体）</label>
+    <div class="opt-sel"><span>枠の色（全体）</span><input type="color" id="optFrame"></div>
+    <div class="opt-sel"><span>枠の幅 <b id="optFrameWv"></b>px</span><input type="range" id="optFrameW" min="1" max="6" step="1" style="width:110px"></div>
+    <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
+    <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
+    <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
+    <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
+    <h3>キーワード色分け</h3>
+    <div class="hint" style="margin-bottom:8px">件名に含まれる語で色を上書き（上ほど優先）</div>
+    <div id="ruleList"></div>
+    <button class="small-btn" id="addRule">＋ ルールを追加</button>
+    </div>
+    <div class="sgrp" data-g="notif" hidden>
+    <h3>通知</h3>
+    <div class="opt-sel"><span>新しい予定の通知</span><select id="optNewRem"></select></div>
+    <div class="hint" id="notifyInfo" style="margin-top:6px"></div>
+    </div>
+    <div class="sgrp" data-g="acct" hidden>
+    <h3>他のGoogleアカウント</h3>
+    <div id="acctList"></div>
+    <button class="small-btn" id="addAcct">＋ アカウントを追加</button>
+    <div class="hint" id="acctInfo" style="margin-top:6px"></div>
+    <h3>ログイン</h3>
+    <button class="small-btn" id="logoutBtn">ログアウト（この端末の保存データも消す）</button>
+    </div>
+    <div class="sgrp" data-g="memo" hidden>
+    <h3>メモ</h3>
+    <div class="hint">色・チェックはこのアプリにだけ保存され、Googleカレンダー側や他の人の表示は変わりません。<br>
+      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索</div>
+    </div>
+  </div></div>
 <div id="modalBg"><div id="modal"></div></div>
 <div id="loginBg"><div id="login"><h2>MyCalendar</h2><p>Googleアカウントでログイン</p><div id="gbtn"></div><div id="loginMsg"></div></div></div>
 
@@ -368,7 +403,7 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
   hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null,
-  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333' };
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2 };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
 const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
@@ -452,7 +487,7 @@ function frameOf(ev){
   if (f) return f;
   return state.settings.frameOn ? (state.settings.frameColor || '#333333') : '';
 }
-const frameSt = ev => { const f = frameOf(ev); return f ? `box-shadow:inset 0 0 0 2px ${f};` : ''; };
+const frameSt = ev => { const f = frameOf(ev); return f ? `box-shadow:inset 0 0 0 ${state.settings.frameWidth || 2}px ${f};` : ''; };
 const isDone = e => state.done.has(keyOf(e));
 const visibleEvents = () => state.events.filter(e =>
   !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e)));
@@ -767,6 +802,27 @@ function onMoScroll(){
   });
 }
 
+/* ---- 表示セット ---- */
+function activePreset(){
+  const h = JSON.stringify([...state.settings.hidden].sort());
+  if (!state.settings.hidden.length) return 'all';
+  const i = (state.settings.presets || []).findIndex(p => JSON.stringify([...p.hidden].sort()) === h);
+  return i < 0 ? 'custom' : String(i);
+}
+function renderPresetSel(){
+  const sel = document.getElementById('presetSel'), act = activePreset();
+  sel.innerHTML = `<option value="all">すべて表示</option>` +
+    (state.settings.presets || []).map((p,i) => `<option value="${i}">${esc(p.name)}</option>`).join('') +
+    (act === 'custom' ? `<option value="custom">カスタム</option>` : '');
+  sel.value = act;
+}
+function applyPreset(v){
+  if (v === 'custom') return;
+  state.settings.hidden = v === 'all' ? [] : (state.settings.presets[+v].hidden || []).slice();
+  renderSide(); saveSettingsSoon(); load();
+}
+document.getElementById('presetSel').onchange = e => applyPreset(e.target.value);
+
 /* ---- サイドバー ---- */
 function renderSide(){
   const multi = state.calendars.some(c => c.acct);
@@ -811,6 +867,9 @@ function renderSide(){
   document.getElementById('optWN').checked = !!state.settings.weekNum;
   document.getElementById('optFrameOn').checked = !!state.settings.frameOn;
   document.getElementById('optFrame').value = state.settings.frameColor || '#333333';
+  document.getElementById('optFrameW').value = state.settings.frameWidth || 2;
+  document.getElementById('optFrameWv').textContent = state.settings.frameWidth || 2;
+  renderPresetSel();
   const [hS, hE] = hourRange();
   document.getElementById('optHS').innerHTML = [...Array(21).keys()].map(i => `<option value="${i}">${i}:00</option>`).join('');
   document.getElementById('optHE').innerHTML = [...Array(21).keys()].map(i => i+4).map(i => `<option value="${i}">${i}:00</option>`).join('');
@@ -847,6 +906,30 @@ function remRowsHtml(list, allDay){
   }).join('');
 }
 
+const linkCache = {};
+function urlsOf(t){
+  const out = [];
+  (String(t || '').match(/https?:\/\/[^\s<>"'）」』】]+/g) || []).forEach(u => {
+    u = u.replace(/&amp;/g, '&').replace(/[.,;:!?)\]、。]+$/, '');
+    if (!out.includes(u)) out.push(u);
+  });
+  return out.slice(0, 5);
+}
+function drawLinks(){
+  const box = document.getElementById('fLinks'), ta = document.getElementById('fDesc');
+  if (!box || !ta) return;
+  const urls = urlsOf(ta.value);
+  box.innerHTML = urls.map((u, i) => `<a class="lk" data-lk="${i}" href="${esc(u)}" target="_blank" rel="noopener noreferrer"></a>`).join('');
+  urls.forEach((u, i) => {
+    const el = box.querySelector(`[data-lk="${i}"]`);
+    const fill = info => {
+      if (!el.isConnected) return;
+      el.innerHTML = `<div class="lk-t">${esc(info.title || u)}</div>${info.desc ? `<div class="lk-d">${esc(info.desc)}</div>` : ''}<div class="lk-u">${esc(info.site || '')} · ${esc(u)}</div>`;
+    };
+    fill(linkCache[u] || { title:'', desc:'', site:'読み込み中…' });
+    if (!linkCache[u]) call('fetchLinkInfo', u).then(info => { linkCache[u] = info; fill(info); }).catch(() => { linkCache[u] = { title:'', desc:'', site:'プレビューなし' }; fill(linkCache[u]); });
+  });
+}
 const ATT_MARK = { accepted:'○', declined:'×', tentative:'△', needsAction:'？' };
 const attEmails = ev => (ev.attendees || []).filter(a => !a.resource).map(a => a.email);
 function openEditor(ev){
@@ -894,7 +977,7 @@ function openEditor(ev){
       ${(ev.attendees||[]).length ? `<div class="hint" style="margin-top:4px">${ev.attendees.map(a => `${ATT_MARK[a.status]||'？'} ${esc(a.name || a.email)}${a.organizer?'（主催）':''}`).join('　')}</div>` : ''}
       ${ro ? '' : '<label class="opt" style="padding:4px 0 0" id="fNotifyRow"><input type="checkbox" id="fNotify"> 参加者の変更を招待メールで知らせる</label>'}
     </div>
-    <div class="f"><label>メモ</label><textarea id="fDesc" ${dis}>${esc(ev.description||'')}</textarea></div>
+    <div class="f"><label>メモ</label><textarea id="fDesc" ${dis}>${esc(ev.description||'')}</textarea><div id="fLinks" style="margin-top:6px"></div></div>
     ${ev.htmlLink ? `<a class="glink" href="${esc(ev.htmlLink)}" target="_blank">Googleカレンダーで開く</a>` : ''}
     <div class="actions">
       ${!isNew && !ro ? '<button class="btn danger" id="fDel">削除</button>' : ''}
@@ -958,6 +1041,8 @@ function openEditor(ev){
     : new Date(`${fED.value}T${fET.value}`) - new Date(`${fSD.value}T${fST.value}`); };
   fED.onchange = updDur; fET.onchange = updDur;
 
+  drawLinks();
+  let ltm; $('fDesc').addEventListener('input', () => { clearTimeout(ltm); ltm = setTimeout(drawLinks, 700); });
   $('fCancel').onclick = closeEditor;
   if (!ro) $('fSave').onclick = () => saveEditor(ev, isNew, rem);
   if (!isNew) $('fDup').onclick = () => {
@@ -974,7 +1059,7 @@ function openEditor(ev){
   state.modalOpen = true;
   if (isNew) setTimeout(() => $('fTitle').focus(), 50);
 }
-function closeEditor(){ document.getElementById('modalBg').style.display = 'none'; state.modalOpen = false; }
+function closeEditor(){ document.getElementById('modalBg').style.display = 'none'; document.getElementById('setBg').style.display = 'none'; state.modalOpen = false; }
 
 async function saveEditor(orig, isNew, rem){
   const $ = id => document.getElementById(id);
@@ -1185,7 +1270,7 @@ document.addEventListener('click', e => {
   if (justDragged){ justDragged = false; return; }
   const ck = e.target.closest('[data-ck]');
   if (ck){ e.stopPropagation(); toggleDone(ck.dataset.ck); return; }
-  if (e.target.closest('#modal')) return;
+  if (e.target.closest('#modal') || e.target.closest('#setBg')) return;
   const evEl = e.target.closest('[data-ev]');
   if (evEl){
     const ev = state.events.find(x => keyOf(x) === evEl.dataset.ev);
@@ -1229,7 +1314,22 @@ document.getElementById('modalBg').addEventListener('click', e => { if (e.target
 
 /* ---- サイドバー操作 ---- */
 const side = document.getElementById('side');
-side.addEventListener('input', e => {
+const setEl = document.getElementById('setBg');
+const bothOn = (t, f) => { side.addEventListener(t, f); setEl.addEventListener(t, f); };
+function openSettings(){ renderSide(); setEl.style.display = 'flex'; state.modalOpen = true; document.getElementById('side').classList.remove('open'); }
+function closeSettings(){ setEl.style.display = 'none'; state.modalOpen = false; }
+document.getElementById('setBtn').onclick = openSettings;
+document.getElementById('openSet').onclick = openSettings;
+document.getElementById('setClose').onclick = closeSettings;
+setEl.addEventListener('click', e => {
+  if (e.target === setEl){ closeSettings(); return; }
+  const tb = e.target.closest('.stab');
+  if (tb){
+    setEl.querySelectorAll('.stab').forEach(x => x.classList.toggle('on', x === tb));
+    setEl.querySelectorAll('.sgrp').forEach(g => g.hidden = g.dataset.g !== tb.dataset.st);
+  }
+});
+bothOn('input', e => {
   const t = e.target;
   if (t.dataset.col){ state.settings.colors[t.dataset.col] = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.op){
@@ -1237,11 +1337,12 @@ side.addEventListener('input', e => {
     state.settings.opacity[t.dataset.op] = (+t.value) / 100; render(); saveSettingsSoon();
   }
   if (t.dataset.frm){ state.settings.frames = state.settings.frames || {}; state.settings.frames[t.dataset.frm] = t.value; render(); saveSettingsSoon(); }
+  if (t.id === 'optFrameW'){ state.settings.frameWidth = +t.value; document.getElementById('optFrameWv').textContent = t.value; render(); saveSettingsSoon(); }
   if (t.id === 'optFrame'){ state.settings.frameColor = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rk !== undefined){ state.settings.rules[+t.dataset.rk].keyword = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rc !== undefined){ state.settings.rules[+t.dataset.rc].color = t.value; render(); saveSettingsSoon(); }
 });
-side.addEventListener('change', e => {
+bothOn('change', e => {
   const t = e.target;
   if (t.dataset.vis){
     const id = t.dataset.vis;
@@ -1266,7 +1367,7 @@ side.addEventListener('change', e => {
   if (t.id === 'optWS'){ state.settings.weekStart = +t.value; state.focusDay = null; moRange = null; renderDays.key = null; saveSettingsSoon(); load(); }
   if (t.id === 'optNewRem'){ state.settings.newReminder = t.value; saveSettingsSoon(); }
 });
-side.addEventListener('click', async e => {
+bothOn('click', async e => {
   const ad = e.target.dataset.acctdel;
   if (ad !== undefined){
     if (!confirm(`${ad} の連携を解除しますか？（Googleカレンダー側の予定は消えません）`)) return;
@@ -1283,9 +1384,7 @@ side.addEventListener('click', async e => {
   if (fr){ delete state.settings.frames[fr.dataset.frmreset]; renderSide(); render(); saveSettingsSoon(); return; }
   const ps = e.target.closest('[data-preset]');
   if (ps){
-    const v = ps.dataset.preset;
-    state.settings.hidden = v === 'all' ? [] : (state.settings.presets[+v].hidden || []).slice();
-    renderSide(); saveSettingsSoon(); load(); return;
+    applyPreset(ps.dataset.preset); return;
   }
   const pd = e.target.dataset.predel;
   if (pd !== undefined){
@@ -1461,7 +1560,7 @@ var Demo = (function(){
   const at = (day, h, m) => { const d = addDays(ws, day); d.setHours(h, m||0, 0, 0); return toISO(d); };
   let n = 0; const id = () => 'd' + (++n);
   let events = [
-    { id:id(), calendarId:'yy', title:'YY096 定例', allDay:false, start:at(0,10), end:at(0,11,30), location:'オンライン', meet:'https://meet.google.com/abc-defg-hij', attendees:[{email:'a@example.com', name:'山田', status:'accepted', organizer:true},{email:'b@example.com', status:'needsAction'}] },
+    { id:id(), calendarId:'yy', title:'YY096 定例', allDay:false, start:at(0,10), end:at(0,11,30), location:'オンライン', description:'資料：https://example.com/docs/abc を確認', meet:'https://meet.google.com/abc-defg-hij', attendees:[{email:'a@example.com', name:'山田', status:'accepted', organizer:true},{email:'b@example.com', status:'needsAction'}] },
     { id:id(), calendarId:'snu', title:'snu 打合せ', allDay:false, start:at(0,14), end:at(0,15) },
     { id:id(), calendarId:'kento', title:'宅建 過去問', allDay:false, start:at(0,20), end:at(0,21,30) },
     { id:id(), calendarId:'yy', title:'YY096 図面チェック', allDay:false, start:at(1,13), end:at(1,17) },
@@ -1480,6 +1579,7 @@ var Demo = (function(){
   return {
     listCalendars: () => clone(cals),
     getSettings: () => clone(settings),
+    fetchLinkInfo: u => ({ url:u, site:'example.com', title:'デモ：リンク先のタイトル', desc:'ここにリンク先ページの説明文が表示されます。' }),
     getAppInfo: () => ({ ntfy:false, oauthReady:false, redirectUri:'https://script.google.com/macros/s/…/exec', accounts:[] }),
     removeAccount: () => true,
     saveSettings: s => { settings = clone(s); return true; },
