@@ -118,6 +118,7 @@
   .mc.sun .n,.mc.hol .n{color:var(--sun)} .mc.sat .n{color:var(--sat)}
   .mc.today.sun .n,.mc.today.sat .n,.mc.today.hol .n{color:#fff}
   .mc .chip{margin:1px 3px}
+  .mc .hn{font-size:9.5px;color:var(--sun);display:inline-block;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;line-height:18px}
   .mc .more{font-size:11px;color:var(--muted);padding:0 7px}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 
@@ -164,7 +165,7 @@
   .ag-more{display:block;margin:14px auto}
   .wn{font-size:10px;color:var(--muted)}
   .wk-head .wn{padding-top:12px;text-align:right;padding-right:4px}
-  .mc .wnl{position:absolute;right:5px;top:4px;font-size:10px;color:var(--muted)}
+  .mc .wnl{position:absolute;right:4px;bottom:2px;font-size:10px;color:var(--muted)}
   .mc{position:relative}
   .pbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
   .pchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -204,7 +205,7 @@
     #toolbar .title{font-size:15px}
     .wk-head .d .num{font-size:15px}
     .wk-head .d.today .num{width:24px;height:24px;line-height:24px}
-    .wk-head .d .hname{display:none}
+    .wk-head .d .hname{font-size:8px;line-height:1.1;white-space:normal;max-height:18px;overflow:hidden;word-break:break-all}
     .wk7 .ev{font-size:10px;padding:1px 2px}.wk7 .ev .t{display:none}
     .wk7 .ev .ck,.wk7 .chip .ck{display:none}
     .wk7 .col.foc .ev{font-size:11px;padding:2px 4px}
@@ -239,6 +240,9 @@
     <div class="opt-sel"><span>テーマ</span><select id="optTheme"><option value="auto">自動（端末に合わせる）</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
     <div class="opt-sel"><span>週の開始</span><select id="optWS"><option value="1">月曜</option><option value="0">日曜</option></select></div>
     <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
+    <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける（全体）</label>
+    <div class="opt-sel"><span>枠の色（全体）</span><input type="color" id="optFrame"></div>
+    <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
     <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
     <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
     <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
@@ -364,7 +368,7 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
   hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null,
-  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[] };
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333' };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
 const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
@@ -434,13 +438,24 @@ function opSt(ev){
 }
 function styleFor(ev, soft){
   const c = colorFor(ev);
-  if (soft) return `${opSt(ev)}background:${c}22;color:var(--text);border-left-color:${c}`;
-  return `${opSt(ev)}background:${c};color:${textColor(c)}`;
+  const fr = frameOf(ev);
+  if (soft) return `${opSt(ev)}${frameSt(ev)}background:${c}22;color:var(--text);border-left-color:${fr || c}`;
+  return `${opSt(ev)}${frameSt(ev)}background:${c};color:${textColor(c)}`;
 }
 const calById = id => state.calendars.find(c => c.id === id);
+// アプリ上でロックしたカレンダーは、書き込み可能でも編集できない
+const isLocked = c => !!c && (state.settings.locked || []).includes(c.id);
+const canWrite = c => !!c && !!c.writable && !isLocked(c);
+// 予定の枠の色：カレンダーごとの設定 → 全体の設定 → なし
+function frameOf(ev){
+  const f = (state.settings.frames || {})[ev.calendarId];
+  if (f) return f;
+  return state.settings.frameOn ? (state.settings.frameColor || '#333333') : '';
+}
+const frameSt = ev => { const f = frameOf(ev); return f ? `box-shadow:inset 0 0 0 2px ${f};` : ''; };
 const isDone = e => state.done.has(keyOf(e));
 const visibleEvents = () => state.events.filter(e =>
-  !state.settings.hidden.includes(e.calendarId) && !(state.settings.hideDone && isDone(e)));
+  !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e)));
 const canCheck = e => { const c = calById(e.calendarId); return !(c && c.holiday); };
 const ckHtml = e => canCheck(e) ? `<span class="ck ${isDone(e)?'on':''}" data-ck="${esc(keyOf(e))}" title="チェック"></span>` : '';
 
@@ -601,9 +616,9 @@ function renderDays(){
     layoutColumns(items).forEach(x => {
       const top = x.s/60 - hS, ht = (x.en-x.s)/60;
       const left = (x.col/x.cols)*100, width = (1/x.cols)*100;
-      const cal = calById(x.e.calendarId), w = cal && cal.writable;
+      const cal = calById(x.e.calendarId), w = canWrite(cal);
       h += `<div class="ev ${isDone(x.e)?'done':''}" style="top:calc(var(--hour)*${top});height:calc(var(--hour)*${ht} - 2px);left:calc(${left}% + 1px);width:calc(${width}% - 3px);${styleFor(x.e,true)}" data-ev="${esc(keyOf(x.e))}" ${w?'data-drag="1"':''} title="${esc(x.e.title)}">
-              <div class="t">${hm(evStart(x.e))}–${hm(evEnd(x.e))}${x.e.location?' · '+esc(x.e.location):''}</div><div class="nm">${ckHtml(x.e)}${esc(x.e.title)}</div>${w?'<div class="rs"></div>':''}</div>`;
+              <div class="nm">${ckHtml(x.e)}${esc(x.e.title)}</div><div class="t">${hm(evStart(x.e))}–${hm(evEnd(x.e))}${x.e.location?' · '+esc(x.e.location):''}</div>${w?'<div class="rs"></div>':''}</div>`;
     });
     if (sameDay(d,today)){
       const m = today.getHours()*60 + today.getMinutes();
@@ -705,11 +720,11 @@ function renderMonth(){
       const MAX = (list.length + extra > avail) ? Math.max(0, avail - 1) : list.length;
       const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
       const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
-      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${k===0 && state.settings.weekNum ? `<span class="wnl">W${weekNo(ws)}</span>` : ''}<div style="height:${L*21}px"></div>`;
+      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}${k===0 && state.settings.weekNum ? `<span class="wnl">W${weekNo(ws)}</span>` : ''}<div style="height:${L*21}px"></div>`;
       list.slice(0,MAX).forEach(e => {
         const dn2 = isDone(e) ? 'done' : '';
         if (e.allDay) h += `<div class="chip solid ${dn2}" style="${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
-        else h += `<div class="chip ${dn2}" style="color:var(--text);${opSt(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}"><span class="dot" style="background:${colorFor(e)}"></span>${hm(evStart(e))} ${esc(e.title)}</div>`;
+        else h += `<div class="chip ${dn2}" style="color:var(--text);${opSt(e)}${frameSt(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}"><span class="dot" style="background:${colorFor(e)}"></span>${hm(evStart(e))} ${esc(e.title)}</div>`;
       });
       const rest = list.length - MAX + extra;
       if (rest > 0) h += `<div class="more" data-goto="${ymd(d)}" data-day-view="1">他 ${rest} 件</div>`;
@@ -764,9 +779,12 @@ function renderSide(){
     return head + `
     <div class="cal-row">
       <label><input type="checkbox" data-vis="${esc(c.id)}" checked>
-        <span title="${esc(c.name)}">${esc(c.name)}</span>${c.writable?'':'<span class="ro">閲覧のみ</span>'}</label>
+        <span title="${esc(c.name)}">${esc(c.name)}</span>${isLocked(c) ? '<span class="ro">ロック中</span>' : (c.writable ? '' : '<span class="ro">閲覧のみ</span>')}</label>
       <input type="range" class="op" min="10" max="100" step="10" data-op="${esc(c.id)}" value="${Math.round(((state.settings.opacity||{})[c.id] ?? 1)*100)}" title="濃さ">
-      <input type="color" data-col="${esc(c.id)}" value="${calColor(c.id)}">
+      <input type="color" data-col="${esc(c.id)}" value="${calColor(c.id)}" title="カレンダーの色">
+      <input type="color" data-frm="${esc(c.id)}" value="${(state.settings.frames||{})[c.id] || (state.settings.frameOn ? state.settings.frameColor : calColor(c.id))}" title="予定の枠の色">
+      ${(state.settings.frames||{})[c.id] ? `<button class="x" data-frmreset="${esc(c.id)}" title="枠の色を戻す" style="padding:0 2px">↺</button>` : ''}
+      <button class="x" data-lock="${esc(c.id)}" title="${isLocked(c) ? 'ロック解除' : 'このアプリで編集できないようにする'}" style="padding:0 2px;${isLocked(c) ? '' : 'opacity:.35'}">${isLocked(c) ? '🔒' : '🔓'}</button>
     </div>`;
   }).join('');
   // 非表示のカレンダーは、まとめて折りたたむ（チェックを入れると表示に戻る）
@@ -791,6 +809,8 @@ function renderSide(){
   document.getElementById('optTheme').value = state.settings.theme || 'auto';
   document.getElementById('optWS').value = String(weekStartDay());
   document.getElementById('optWN').checked = !!state.settings.weekNum;
+  document.getElementById('optFrameOn').checked = !!state.settings.frameOn;
+  document.getElementById('optFrame').value = state.settings.frameColor || '#333333';
   const [hS, hE] = hourRange();
   document.getElementById('optHS').innerHTML = [...Array(21).keys()].map(i => `<option value="${i}">${i}:00</option>`).join('');
   document.getElementById('optHE').innerHTML = [...Array(21).keys()].map(i => i+4).map(i => `<option value="${i}">${i}:00</option>`).join('');
@@ -832,9 +852,9 @@ const attEmails = ev => (ev.attendees || []).filter(a => !a.resource).map(a => a
 function openEditor(ev){
   const isNew = !ev.id;
   const cal = calById(ev.calendarId);
-  const ro = !isNew && cal && !cal.writable;
+  const ro = !isNew && cal && !canWrite(cal);
   // 既存の予定は同じアカウント内のカレンダーにだけ移動できる
-  const writable = state.calendars.filter(c => c.writable && (isNew || !cal || c.acct === cal.acct) && (!state.settings.hidden.includes(c.id) || c.id === ev.calendarId));
+  const writable = state.calendars.filter(c => canWrite(c) && (isNew || !cal || c.acct === cal.acct) && (!state.settings.hidden.includes(c.id) || c.id === ev.calendarId));
   const s = evStart(ev), e = evEnd(ev);
   const endDisp = ev.allDay ? addDays(e,-1) : e;
   const dis = ro ? 'disabled' : '';
@@ -941,7 +961,7 @@ function openEditor(ev){
   $('fCancel').onclick = closeEditor;
   if (!ro) $('fSave').onclick = () => saveEditor(ev, isNew, rem);
   if (!isNew) $('fDup').onclick = () => {
-    const copy = Object.assign({}, ev, { id:null, recurring:false, htmlLink:'', meet:'', calendarId: (cal && cal.writable) ? ev.calendarId : defaultCal().id });
+    const copy = Object.assign({}, ev, { id:null, recurring:false, htmlLink:'', meet:'', calendarId: canWrite(cal) ? ev.calendarId : defaultCal().id });
     openEditor(copy);
   };
   if (!isNew && !ro) $('fDel').onclick = async () => {
@@ -995,8 +1015,8 @@ async function saveEditor(orig, isNew, rem){
 }
 
 function defaultCal(){
-  const ok = c => c.writable && !state.settings.hidden.includes(c.id);
-  return state.calendars.find(c => ok(c) && c.primary) || state.calendars.find(ok) || state.calendars.find(c => c.writable);
+  const ok = c => canWrite(c) && !state.settings.hidden.includes(c.id);
+  return state.calendars.find(c => ok(c) && c.primary) || state.calendars.find(ok) || state.calendars.find(canWrite);
 }
 function newReminders(allDay){
   const v = state.settings.newReminder;
@@ -1216,6 +1236,8 @@ side.addEventListener('input', e => {
     state.settings.opacity = state.settings.opacity || {};
     state.settings.opacity[t.dataset.op] = (+t.value) / 100; render(); saveSettingsSoon();
   }
+  if (t.dataset.frm){ state.settings.frames = state.settings.frames || {}; state.settings.frames[t.dataset.frm] = t.value; render(); saveSettingsSoon(); }
+  if (t.id === 'optFrame'){ state.settings.frameColor = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rk !== undefined){ state.settings.rules[+t.dataset.rk].keyword = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rc !== undefined){ state.settings.rules[+t.dataset.rc].color = t.value; render(); saveSettingsSoon(); }
 });
@@ -1237,6 +1259,8 @@ side.addEventListener('change', e => {
     state.settings.hourStart = a; state.settings.hourEnd = b;
     renderSide(); renderDays.key = null; render(); saveSettingsSoon();
   }
+  if (t.dataset.frm){ renderSide(); }
+  if (t.id === 'optFrameOn'){ state.settings.frameOn = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optTheme'){ state.settings.theme = t.value; render(); saveSettingsSoon(); }
   if (t.id === 'optWN'){ state.settings.weekNum = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optWS'){ state.settings.weekStart = +t.value; state.focusDay = null; moRange = null; renderDays.key = null; saveSettingsSoon(); load(); }
@@ -1249,6 +1273,14 @@ side.addEventListener('click', async e => {
     try{ await call('removeAccount', ad); await reloadCalendars(); }catch(err){ alert('解除できませんでした：' + (err.message||err)); }
     return;
   }
+  const lk = e.target.closest('[data-lock]');
+  if (lk){
+    const id = lk.dataset.lock, L = state.settings.locked || [];
+    state.settings.locked = L.includes(id) ? L.filter(x => x !== id) : [...L, id];
+    renderSide(); render(); saveSettingsSoon(); return;
+  }
+  const fr = e.target.closest('[data-frmreset]');
+  if (fr){ delete state.settings.frames[fr.dataset.frmreset]; renderSide(); render(); saveSettingsSoon(); return; }
   const ps = e.target.closest('[data-preset]');
   if (ps){
     const v = ps.dataset.preset;
