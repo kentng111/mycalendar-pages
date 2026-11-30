@@ -246,12 +246,8 @@
   <aside id="side">
     <div id="sideHead"><button class="x" id="sideClose" title="閉じる">×</button></div>
     <input id="search" type="search" placeholder="予定を検索（Enter）">
-    <h3>カレンダー</h3>
-    <div class="hint" style="margin-bottom:6px">右のスライダーで予定の濃さ（左ほど半透明）</div>
-    <div id="presetBar" class="pbar"></div>
-    <div id="calList"></div>
     <h3>設定</h3>
-    <button class="small-btn" id="openSet">⚙ 設定を開く</button>
+    <button class="small-btn" id="openSet" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 設定を開く</button>
   </aside>
   <div id="sideBg"></div>
   <main id="main">
@@ -268,7 +264,7 @@
         <button data-v="agenda">一覧</button>
       </div>
       <button class="btn primary" id="newBtn">＋ 予定</button>
-      <button class="btn" id="setBtn" title="設定">⚙</button>
+      <button class="btn" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <span id="status"></span>
     </div>
     <div id="presetChips"></div>
@@ -292,8 +288,13 @@
     <h3>表示セットの一覧</h3>
     <div class="hint" style="margin-bottom:8px">▲▼で並び順、名前、色（トップバーのチップとアプリのテーマ色）。新しいセットは、サイドバーの「＋ 今の表示をセットに保存」で作れます。</div>
     <div id="setList"></div>
-    <h3>セット別の設定：<span id="curSetName"></span></h3>
-    <div class="hint" style="margin-bottom:8px">ここから下は、いま選んでいるセットごとに保存されます（カレンダーの濃さ、最後に使った表示も同様）。</div>
+    <h3>セットを選んで設定：<span id="curSetName"></span></h3>
+    <div id="presetBar" class="pbar"></div>
+    <div class="hint" style="margin-bottom:8px">上のチップで、設定するセットを選びます（トップバーのチップと連動します）。以下はすべて、選んだセットごとに保存されます。</div>
+    <h3>このセットに含めるカレンダー</h3>
+    <div class="hint" style="margin-bottom:6px">チェック＝このセットで表示／スライダー＝予定の濃さ（左ほど半透明）／1つ目の色＝カレンダーの色（全セット共通）／2つ目の色＝予定の枠の色（セットごと、↺で戻す）／鍵＝このアプリで編集できないようにする（全セット共通）</div>
+    <div id="calList"></div>
+    <h3>表示の設定</h3>
     <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
     <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
     <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
@@ -557,8 +558,9 @@ function syncOpacity(){
   const a = activePreset();
   const cfg = {}; SET_KEYS.forEach(k => cfg[k] = state.settings[k]);
   const op = cloneO(state.settings.opacity);
-  if (a === 'all' || a === 'custom'){ state.settings.opacityAll = op; state.settings.cfgAll = cfg; }
-  else if (state.settings.presets[+a]){ state.settings.presets[+a].opacity = op; state.settings.presets[+a].cfg = cfg; }
+  const fr = cloneO(state.settings.frames);
+  if (a === 'all' || a === 'custom'){ state.settings.opacityAll = op; state.settings.cfgAll = cfg; state.settings.framesAll = fr; }
+  else if (state.settings.presets[+a]){ const P = state.settings.presets[+a]; P.opacity = op; P.cfg = cfg; P.frames = fr; }
 }
 function saveSettingsSoon(){
   syncOpacity();
@@ -878,6 +880,8 @@ function applyPreset(v){
   state.settings.hidden = pr ? (pr.hidden || []).slice() : [];
   const op = pr ? pr.opacity : state.settings.opacityAll;
   if (op) state.settings.opacity = cloneO(op);
+  const frs = pr ? pr.frames : state.settings.framesAll;
+  if (frs) state.settings.frames = cloneO(frs);
   const cfg = pr ? pr.cfg : state.settings.cfgAll;
   if (cfg) SET_KEYS.forEach(k => { if (k in cfg && cfg[k] !== undefined) state.settings[k] = cfg[k]; });
   state.view = state.settings.view || 'week'; moRange = null; renderDays.key = null; syncSeg();
@@ -909,30 +913,23 @@ function renderSide(){
   const multi = state.calendars.some(c => c.acct);
   const isHid = c => state.settings.hidden.includes(c.id);
   let lastAcct = null;
-  const shown = state.calendars.filter(c => c.error || !isHid(c)).map(c => {
+  const shown = state.calendars.map(c => {
     let head = '';
     if (multi && c.acct !== lastAcct){ lastAcct = c.acct; head = `<div class="hint" style="margin:10px 0 2px;font-weight:600">${esc(c.acct || 'メインアカウント')}</div>`; }
     if (c.error) return head + `<div class="hint" style="color:#c0392b">取得エラー：${esc(c.error)}<br>アカウントを削除して追加し直してください</div>`;
+    const hid = isHid(c);
     return head + `
-    <div class="cal-row">
-      <label><input type="checkbox" data-vis="${esc(c.id)}" checked>
+    <div class="cal-row" style="${hid ? 'opacity:.55' : ''}">
+      <label><input type="checkbox" data-vis="${esc(c.id)}" ${hid ? '' : 'checked'}>
         <span title="${esc(c.name)}">${esc(c.name)}</span>${isLocked(c) ? '<span class="ro">ロック中</span>' : (c.writable ? '' : '<span class="ro">閲覧のみ</span>')}</label>
       <input type="range" class="op" min="10" max="100" step="10" data-op="${esc(c.id)}" value="${Math.round(((state.settings.opacity||{})[c.id] ?? 1)*100)}" title="濃さ">
       <input type="color" data-col="${esc(c.id)}" value="${calColor(c.id)}" title="カレンダーの色">
       <input type="color" data-frm="${esc(c.id)}" value="${(state.settings.frames||{})[c.id] || (state.settings.frameOn ? state.settings.frameColor : calColor(c.id))}" title="予定の枠の色">
-      ${(state.settings.frames||{})[c.id] ? `<button class="x" data-frmreset="${esc(c.id)}" title="枠の色を戻す" style="padding:0 2px">↺</button>` : ''}
+      <button class="x" data-frmreset="${esc(c.id)}" title="枠の色を戻す" style="padding:0 2px;${(state.settings.frames||{})[c.id] ? '' : 'visibility:hidden'}">↺</button>
       <button class="x" data-lock="${esc(c.id)}" title="${isLocked(c) ? 'ロック解除' : 'このアプリで編集できないようにする'}" style="padding:0 2px;${isLocked(c) ? '' : 'opacity:.35'}">${isLocked(c) ? '🔒' : '🔓'}</button>
     </div>`;
   }).join('');
-  // 非表示のカレンダーは、まとめて折りたたむ（チェックを入れると表示に戻る）
-  const hidden = state.calendars.filter(c => !c.error && isHid(c));
-  const wasOpen = document.getElementById('hiddenCals')?.open;
-  const hiddenHtml = hidden.length ? `<details id="hiddenCals" style="margin-top:10px" ${wasOpen?'open':''}>
-      <summary class="hint" style="cursor:pointer">非表示のカレンダー（${hidden.length}）</summary>
-      ${hidden.map(c => `<div class="cal-row"><label><input type="checkbox" data-vis="${esc(c.id)}">
-        <span title="${esc(c.name)}">${esc(c.name)}${multi && c.acct ? `<span class="ro"> ${esc(c.acct)}</span>` : ''}</span></label></div>`).join('')}
-    </details>` : '';
-  document.getElementById('calList').innerHTML = shown + hiddenHtml;
+  document.getElementById('calList').innerHTML = shown;
   document.getElementById('acctList').innerHTML = (state.info.accounts || []).map(a => `
     <div class="rule-row"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(a)}</span><button class="x" data-acctdel="${esc(a)}" title="連携を解除">×</button></div>`).join('');
   document.getElementById('acctInfo').innerHTML = state.info.oauthReady ? '' :
@@ -1490,7 +1487,9 @@ bothOn('change', e => {
   const t = e.target;
   if (t.dataset.vis){
     const id = t.dataset.vis;
+    const act0 = activePreset();
     state.settings.hidden = t.checked ? state.settings.hidden.filter(x => x !== id) : [...state.settings.hidden, id];
+    if (act0 !== 'all' && act0 !== 'custom') state.settings.presets[+act0].hidden = state.settings.hidden.slice(); // 選択中のセットに反映
     renderSide(); saveSettingsSoon();
     if (t.checked) load(); else render(); // 表示に戻したカレンダーだけ、予定を取得し直す
   }
@@ -1550,7 +1549,7 @@ bothOn('click', async e => {
   if (e.target.dataset.presave){
     const name = (prompt('セットの名前（例：仕事、プライベート）') || '').trim();
     if (!name) return;
-    state.settings.presets = (state.settings.presets || []).filter(p => p.name !== name).concat([{ name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), cfg: SET_KEYS.reduce((o,k) => (o[k] = state.settings[k], o), {}), color: PALETTE[(state.settings.presets || []).length % PALETTE.length] }]);
+    state.settings.presets = (state.settings.presets || []).filter(p => p.name !== name).concat([{ name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), frames: cloneO(state.settings.frames), cfg: SET_KEYS.reduce((o,k) => (o[k] = state.settings[k], o), {}), color: PALETTE[(state.settings.presets || []).length % PALETTE.length] }]);
     renderSide(); saveSettingsSoon(); return;
   }
   const d = e.target.dataset.rd;
