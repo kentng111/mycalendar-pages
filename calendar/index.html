@@ -17,7 +17,7 @@
   :root{
     --bg:#fafaf8; --panel:#ffffff; --line:#e6e4df; --line2:#f0eee9;
     --text:#222; --muted:#888; --accent:#2f5d8a; --today:#d9472b; --sun:#c0392b; --sat:#2f6db5;
-    --hour:48px; --gutter:48px; --morow:128px; --now:#d9472b; --alt:#f3f5f9; --fs:13px; --rad:5px;
+    --hour:48px; --gutter:48px; --morow:128px; --now:#d9472b; --alt:#f3f5f9; --fs:13px; --rad:5px; --evfs:11.5px; --lw:1px;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   }
   *{box-sizing:border-box}
@@ -71,7 +71,9 @@
 
   /* 週・日表示 */
   .wk-head{display:grid;border-bottom:1px solid var(--line);background:var(--panel)}
-  .wk-head .d{padding:6px 4px;text-align:center;border-left:1px solid var(--line2);cursor:pointer}
+  .wk-head .d{padding:6px 4px;text-align:center;border-left:var(--lw) solid var(--line2);cursor:pointer}
+  .hid-mk{display:inline-block;margin-top:1px;font-size:9.5px;line-height:14px;padding:0 5px;border-radius:8px;background:var(--accent);color:#fff;white-space:nowrap}
+  .hid-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;font-size:9.5px;padding:0 3px;line-height:15px}
   .wk-head .d .dow{font-size:11px;color:var(--muted)}
   .wk-head .d .num{font-size:18px;font-weight:500;line-height:1.3}
   .wk-head .d.today .num{color:#fff;background:var(--today);border-radius:50%;width:30px;height:30px;line-height:30px;display:inline-block}
@@ -81,7 +83,7 @@
   .allday{display:grid;grid-template-columns:var(--gutter) 1fr;border-bottom:1px solid var(--line);background:var(--panel)}
   .allday .lbl{font-size:10px;color:var(--muted);padding:4px;text-align:right}
   .allday .grid{display:grid;grid-auto-rows:21px;gap:2px 0;padding:3px 0;min-height:27px}
-  .chip{border-radius:var(--rad);padding:1px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 2px;line-height:19px}
+  .chip{border-radius:var(--rad);padding:1px 6px;font-size:var(--evfs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 2px;line-height:19px;font-weight:var(--evfw,400)}
   .wk-body{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;overscroll-behavior:contain}
   .wk-head .d.foc{background:#f4f7fb}
   .col.foc{background-color:#f9fbfd}.col.today.foc{background-color:#fff8f3}
@@ -89,12 +91,12 @@
   .wk-grid{display:grid;position:relative;height:calc(var(--hour) * 24)}
   .hours{position:relative}
   .hours div{position:absolute;right:6px;font-size:10px;color:var(--muted);transform:translateY(-6px)}
-  .col{position:relative;border-left:1px solid var(--line2);
-       background-image:linear-gradient(var(--line2) 1px,transparent 1px);background-size:100% var(--hour)}
+  .col{position:relative;border-left:var(--lw) solid var(--line2);
+       background-image:linear-gradient(var(--line2) var(--lw),transparent var(--lw));background-size:100% var(--hour)}
   .col.today{background-color:#fff8f3}
-  .ev{position:absolute;border-radius:var(--rad);padding:2px 5px;font-size:11.5px;overflow:hidden;cursor:pointer;
+  .ev{position:absolute;border-radius:var(--rad);padding:2px 5px;font-size:var(--evfs);font-weight:var(--evfw,400);overflow:hidden;cursor:pointer;
       line-height:1.3;user-select:none}
-  .ev .t{font-size:10.5px;opacity:.85}
+  .ev .t{font-size:calc(var(--evfs) - 1px);opacity:.85}
   .ev .rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
   .ev.dragging{opacity:.8;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:20}
   .ev:hover,.chip:hover{filter:brightness(.96)}
@@ -117,7 +119,7 @@
   .mo-grid{flex:1;display:block;overflow:auto;overscroll-behavior:contain}
   .mo-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
   .mbar{position:absolute;height:21px;margin:0;z-index:2}
-  .mc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:3px 0;height:var(--morow);overflow:hidden;cursor:pointer;background:var(--panel)}
+  .mc{border-right:var(--lw) solid var(--line2);border-bottom:var(--lw) solid var(--line2);padding:3px 0;height:var(--morow);overflow:hidden;cursor:pointer;background:var(--panel)}
   .mc.alt{background:var(--alt)}
   .mc.we-sat,.col.we-sat{background-color:var(--satbg)} .mc.we-sun,.col.we-sun{background-color:var(--sunbg)}
   .mc .n{font-size:12px;padding:0 6px 2px;display:inline-block}
@@ -186,6 +188,8 @@
   .ag-e:hover{filter:brightness(.97)}
   .ag-e .ag-t{width:84px;flex:none;font-size:11.5px;color:var(--muted)}
   .ag-e .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .numin{width:60px;padding:2px 4px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--text);font-size:13px;text-align:right}
+  .cal-row .numin{width:44px;padding:0 2px;font-size:11px}
   .ag-e .sub{font-size:11px;color:var(--muted);max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ag-empty{padding:30px;text-align:center;color:var(--muted)}
   .ag-more{display:block;margin:14px auto}
@@ -275,11 +279,11 @@
     .wk-head .d .rk{font-size:8px}
     .mc .rk{font-size:8.5px}
     .wk-head .d .hname{font-size:8px;line-height:1.1;white-space:normal;max-height:18px;overflow:hidden;word-break:break-all}
-    .wk7 .ev{font-size:10px;padding:1px 2px}.wk7 .ev .t{display:none}
+    .wk7 .ev{font-size:var(--evfs);padding:1px 2px}.wk7 .ev .t{display:none}
     .wk7 .ev .ck,.wk7 .chip .ck{display:none}
-    .wk7 .col.foc .ev{font-size:11px;padding:2px 4px}
+    .wk7 .col.foc .ev{font-size:calc(var(--evfs) + 1px);padding:2px 4px}
     .wk7 .col.foc .ev .t{display:block}
-    .chip{font-size:10px;padding:0 3px}
+    .chip{padding:0 3px}
     .mc .ck{display:none}
   }
 </style>
@@ -339,7 +343,7 @@
     <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
     <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける</label>
     <div class="opt-sel"><span>枠の色</span><input type="color" id="optFrame"></div>
-    <div class="opt-sel"><span>枠の幅 <b id="optFrameWv"></b>px</span><input type="range" id="optFrameW" min="1" max="6" step="1" style="width:110px"></div>
+    <div class="opt-sel"><span>枠の幅（px）</span><input type="number" class="numin" id="optFrameW" min="0.5" max="10" step="0.5"></div>
     <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
     <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
     <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
@@ -349,8 +353,14 @@
     <h3>画面の色（<span id="uiThemeName"></span>テーマ用）</h3>
     <div class="hint" style="margin-bottom:6px">ライトとダークで別々に保存されます。表示セットの色を選んでいるときは、強調色はセットの色が優先されます。</div>
     <div id="uiList"></div>
-    <div class="uirow"><span>文字の大きさ <b id="uiFsV"></b>px</span><input type="range" data-uin="fs" min="11" max="17" step="1" style="width:120px"></div>
-    <div class="uirow"><span>予定の角の丸み <b id="uiRadV"></b>px</span><input type="range" data-uin="rad" min="0" max="12" step="1" style="width:120px"></div>
+    <div class="hint" style="margin:8px 0 4px">数値は直接入力できます（PCとスマホで別々に保存）</div>
+    <div class="uirow"><span>全体の文字の大きさ・PC（px）</span><input type="number" class="numin" data-uin="fs" min="9" max="24" step="0.5"></div>
+    <div class="uirow"><span>全体の文字の大きさ・スマホ（px）</span><input type="number" class="numin" data-uin="fsM" min="9" max="24" step="0.5"></div>
+    <div class="uirow"><span>予定の文字の大きさ・PC（px）</span><input type="number" class="numin" data-uin="evfs" min="7" max="24" step="0.5"></div>
+    <div class="uirow"><span>予定の文字の大きさ・スマホ（px）</span><input type="number" class="numin" data-uin="evfsM" min="7" max="24" step="0.5"></div>
+    <div class="uirow"><span>予定の文字の太さ（100〜900）</span><input type="number" class="numin" data-uin="evfw" min="100" max="900" step="100"></div>
+    <div class="uirow"><span>罫線の太さ（px）</span><input type="number" class="numin" data-uin="lw" min="0" max="4" step="0.5"></div>
+    <div class="uirow"><span>予定の角の丸み（px）</span><input type="number" class="numin" data-uin="rad" min="0" max="20" step="1"></div>
     <button class="small-btn" id="uiReset" style="margin-top:8px">このテーマの色を初期値に戻す</button>
     <h3>キーワード色分け</h3>
     <div class="hint" style="margin-bottom:8px">件名に含まれる語で色を上書き（上ほど優先）</div>
@@ -611,16 +621,22 @@ function applyUi(){
   UI_VARS.forEach(([k, v]) => r.removeProperty(v));
   const m = (isDark() ? ui.dark : ui.light) || {};
   UI_VARS.forEach(([k, v]) => { if (m[k]) r.setProperty(v, m[k]); });
-  r.setProperty('--fs', (ui.fs || 13) + 'px'); r.setProperty('--rad', (ui.rad ?? 5) + 'px');
+  const mob = isMobile();
+  r.setProperty('--fs', (mob ? (ui.fsM || ui.fs || 13) : (ui.fs || 13)) + 'px'); r.setProperty('--rad', (ui.rad ?? 5) + 'px');
+  r.setProperty('--evfs', (mob ? (ui.evfsM || 10) : (ui.evfs || 11.5)) + 'px');
+  r.setProperty('--lw', (ui.lw ?? 1) + 'px');
+  if (ui.evfw) r.setProperty('--evfw', ui.evfw); else r.removeProperty('--evfw');
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = hex6(getComputedStyle(document.documentElement).getPropertyValue('--panel'));
 }
+let _wasMob = isMobile();
+window.addEventListener('resize', () => { if (isMobile() !== _wasMob){ _wasMob = isMobile(); applyUi(); } });
 const hex6 = c => { c = String(c).trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + [...c.slice(1)].map(x => x + x).join(''); return /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000'; };
 function renderUiList(){
   const cs = getComputedStyle(document.documentElement), ui = state.settings.ui || {}, m = (isDark() ? ui.dark : ui.light) || {};
   document.getElementById('uiThemeName').textContent = isDark() ? 'ダーク' : 'ライト';
   document.getElementById('uiList').innerHTML = UI_VARS.map(([k, v, l]) => `<div class="uirow"><span>${l}</span><input type="color" data-ui="${k}" value="${hex6(m[k] || cs.getPropertyValue(v))}"></div>`).join('');
-  document.querySelector('[data-uin=fs]').value = ui.fs || 13; document.getElementById('uiFsV').textContent = ui.fs || 13;
-  document.querySelector('[data-uin=rad]').value = ui.rad ?? 5; document.getElementById('uiRadV').textContent = ui.rad ?? 5;
+  const dv = { fs:13, fsM:ui.fs || 13, evfs:11.5, evfsM:10, evfw:400, lw:1, rad:5 };
+  Object.keys(dv).forEach(k => { document.querySelector(`[data-uin=${k}]`).value = ui[k] ?? dv[k]; });
 }
 function applyWeekendVars(){
   const r = document.documentElement.style, dk = isDark();
@@ -631,6 +647,7 @@ function applyWeekendVars(){
 }
 let moRange = null, moGoto = null, moShift = 0, moTick = false, agendaDays = 30;
 function hourRange(){
+  if (state.revealHours) return [0, 24];
   let a = +state.settings.hourStart || 0, b = +state.settings.hourEnd || 24;
   a = Math.max(0, Math.min(20, a)); b = Math.max(a+4, Math.min(24, b));
   return [a, b];
@@ -853,6 +870,23 @@ function holidays(){
 }
 
 /* ---- 日・週 ---- */
+function hidMk(evs, d, hS, hE){
+  if (state.revealHours) return '';
+  const { b, a } = hiddenOf(evs, d, hS, hE);
+  if (!b.length && !a.length) return '';
+  const tip = [...b, ...a].map(e => hm(evStart(e)) + ' ' + e.title).join('\n');
+  return `<div class="hid-mk" data-reveal="1" title="${esc('表示範囲外の予定（タップで全時間を表示）\n' + tip)}">${b.length ? '▲' + b.length : ''}${a.length ? '▼' + a.length : ''}</div>`;
+}
+// 表示範囲の外（早朝・深夜）にある予定
+function hiddenOf(evs, d, hS, hE){
+  const ds = d, de = addDays(d, 1), b = [], a = [];
+  evs.forEach(e => {
+    if (e.allDay || isBar(e) || !(evStart(e) < de && evEnd(e) > ds)) return;
+    const s0 = (Math.max(evStart(e), ds) - ds) / 6e4, en0 = Math.max((Math.min(evEnd(e), de) - ds) / 6e4, s0 + 20);
+    if (en0 <= hS * 60) b.push(e); else if (s0 >= hE * 60) a.push(e);
+  });
+  return { b, a };
+}
 function renderDays(){
   const view = document.getElementById('view');
   const n = state.view === 'day' ? 1 : 7;
@@ -868,10 +902,10 @@ function renderDays(){
   const tpl = state.colWeights.map(w => `minmax(0,${w}fr)`).join(' ');
   const cols = `grid-template-columns:var(--gutter) ${tpl}`;
 
-  let h = `<div class="wk-head" style="${cols}"><div class="wn">${n === 7 && state.settings.weekNum ? 'W' + weekNo(ws) : ''}</div>`;
+  let h = `<div class="wk-head" style="${cols}"><div class="wn">${n === 7 && state.settings.weekNum ? 'W' + weekNo(ws) : ''}${state.revealHours ? '<button class="hid-back" data-hidback="1" title="表示範囲を元に戻す">戻す</button>' : ''}</div>`;
   days.forEach(d => {
     const cls = ['d', ymd(d)===fd?'foc':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':''].join(' ');
-    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${rkHtml(d)}${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}</div>`;
+    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${rkHtml(d)}${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}${hidMk(evs, d, hS, hE)}</div>`;
   });
   h += `</div>`;
 
@@ -1132,6 +1166,7 @@ function renderSide(){
       <label><input type="checkbox" data-vis="${esc(c.id)}" ${hid ? '' : 'checked'}>
         <span title="${esc(c.name)}">${esc(c.name)}</span>${isLocked(c) ? '<span class="ro">ロック中</span>' : (c.writable ? '' : '<span class="ro">閲覧のみ</span>')}</label>
       <input type="range" class="op" min="10" max="100" step="10" data-op="${esc(c.id)}" value="${Math.round(((state.settings.opacity||{})[c.id] ?? 1)*100)}" title="濃さ">
+      <input type="number" class="numin" min="5" max="100" step="1" data-opn="${esc(c.id)}" value="${Math.round(((state.settings.opacity||{})[c.id] ?? 1)*100)}" title="濃さ（%）">
       <input type="color" data-col="${esc(c.id)}" value="${calColor(c.id)}" title="カレンダーの色">
       <input type="color" data-frm="${esc(c.id)}" value="${(state.settings.frames||{})[c.id] || (state.settings.frameOn ? state.settings.frameColor : calColor(c.id))}" title="予定の枠の色">
       <button class="x" data-frmreset="${esc(c.id)}" title="枠の色を戻す" style="padding:0 2px;${(state.settings.frames||{})[c.id] ? '' : 'visibility:hidden'}">↺</button>
@@ -1155,7 +1190,6 @@ function renderSide(){
   document.getElementById('optFrameOn').checked = !!state.settings.frameOn;
   document.getElementById('optFrame').value = state.settings.frameColor || '#333333';
   document.getElementById('optFrameW').value = state.settings.frameWidth || 2;
-  document.getElementById('optFrameWv').textContent = state.settings.frameWidth || 2;
   renderPresetSel();
   const [hS, hE] = hourRange();
   document.getElementById('optHS').innerHTML = [...Array(21).keys()].map(i => `<option value="${i}">${i}:00</option>`).join('');
@@ -1889,6 +1923,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.id === 'agMore'){ agendaDays += 30; load(); return; }
+  if (e.target.closest('[data-reveal]')){ state.revealHours = true; renderDays.key = null; render(); return; }
+  if (e.target.closest('[data-hidback]')){ state.revealHours = false; renderDays.key = null; render(); return; }
   const go = e.target.closest('[data-goto]');
   if (go){
     if (go.closest('.wk-head') && focusActive() && go.dataset.goto !== curFocus()){ state.focusDay = go.dataset.goto; render(); return; }
@@ -1943,7 +1979,16 @@ bothOn('input', e => {
   if (t.dataset.col){ state.settings.colors[t.dataset.col] = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.op){
     state.settings.opacity = state.settings.opacity || {};
-    state.settings.opacity[t.dataset.op] = (+t.value) / 100; render(); saveSettingsSoon();
+    state.settings.opacity[t.dataset.op] = (+t.value) / 100;
+    const nb = t.parentNode.querySelector('[data-opn]'); if (nb) nb.value = t.value;
+    render(); saveSettingsSoon();
+  }
+  if (t.dataset.opn){
+    const v = Math.max(5, Math.min(100, +t.value)); if (t.value === '' || isNaN(v)) return;
+    state.settings.opacity = state.settings.opacity || {};
+    state.settings.opacity[t.dataset.opn] = v / 100;
+    const rg = t.parentNode.querySelector('[data-op]'); if (rg) rg.value = v;
+    render(); saveSettingsSoon();
   }
   if (t.dataset.ui){
     const ui = state.settings.ui = state.settings.ui || { light:{}, dark:{} }, k = isDark() ? 'dark' : 'light';
@@ -1951,12 +1996,14 @@ bothOn('input', e => {
   }
   if (t.dataset.uin){
     const ui = state.settings.ui = state.settings.ui || { light:{}, dark:{} };
-    ui[t.dataset.uin] = +t.value; document.getElementById(t.dataset.uin === 'fs' ? 'uiFsV' : 'uiRadV').textContent = t.value; render(); saveSettingsSoon();
+    if (t.value === '' || isNaN(+t.value)) return;
+    const v = Math.max(+t.min, Math.min(+t.max, +t.value));
+    ui[t.dataset.uin] = v; render(); saveSettingsSoon();
   }
   if (t.dataset.pn !== undefined){ state.settings.presets[+t.dataset.pn].name = t.value; renderPresetBar(); renderPresetSel(); saveSettingsSoon(); }
   if (t.dataset.pc !== undefined){ state.settings.presets[+t.dataset.pc].color = t.value; renderPresetBar(); applyAccent(); saveSettingsSoon(); }
   if (t.dataset.frm){ state.settings.frames = state.settings.frames || {}; state.settings.frames[t.dataset.frm] = t.value; render(); saveSettingsSoon(); }
-  if (t.id === 'optFrameW'){ state.settings.frameWidth = +t.value; document.getElementById('optFrameWv').textContent = t.value; render(); saveSettingsSoon(); }
+  if (t.id === 'optFrameW'){ if (t.value === '' || isNaN(+t.value)) return; state.settings.frameWidth = Math.max(.5, Math.min(10, +t.value)); render(); saveSettingsSoon(); }
   if (t.id === 'optFrame'){ state.settings.frameColor = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rk !== undefined){ state.settings.rules[+t.dataset.rk].keyword = t.value; render(); saveSettingsSoon(); }
   if (t.dataset.rc !== undefined){ state.settings.rules[+t.dataset.rc].color = t.value; render(); saveSettingsSoon(); }
