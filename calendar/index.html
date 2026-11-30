@@ -15,11 +15,11 @@
   :root{
     --bg:#fafaf8; --panel:#ffffff; --line:#e6e4df; --line2:#f0eee9;
     --text:#222; --muted:#888; --accent:#2f5d8a; --today:#d9472b; --sun:#c0392b; --sat:#2f6db5;
-    --hour:48px; --gutter:48px; --morow:128px;
+    --hour:48px; --gutter:48px; --morow:128px; --now:#d9472b; --alt:#f3f5f9; --fs:13px; --rad:5px;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-size:13px}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-size:var(--fs)}
   button{font:inherit;cursor:pointer}
   #app{display:flex;height:100vh}
 
@@ -53,8 +53,13 @@
   .btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px}
   .btn:hover{background:#f3f2ef}
   .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto}
-  #presetSel{max-width:130px;padding:5px 6px;margin-left:auto;margin-right:-2px;color:var(--text)}
-  #presetSel + .seg{margin-left:0}
+  #presetChips{display:none;gap:6px;overflow-x:auto;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap}
+  #presetChips.has{display:flex}
+  .tchip{flex:none;border:1.5px solid var(--pc, var(--muted));color:var(--pc, var(--muted));background:transparent;border-radius:15px;padding:3px 13px;font-weight:600}
+  .tchip.on{background:var(--pc, var(--muted));color:#fff}
+  .ghost{position:absolute;left:2px;right:2px;background:var(--accent);opacity:.35;border:2px solid var(--accent);border-radius:var(--rad);z-index:15;pointer-events:none;color:#000;font-size:11px;padding:1px 4px}
+  .col{-webkit-touch-callout:none;user-select:none}
+  .uirow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px}
   .seg button{border:none;background:var(--panel);padding:5px 12px;color:var(--c);font-weight:600}
   .seg button{background:color-mix(in srgb, var(--c) 12%, var(--panel))}
   .seg button.on{background:var(--c);color:#fff}
@@ -78,7 +83,7 @@
   .allday{display:grid;grid-template-columns:var(--gutter) 1fr;border-bottom:1px solid var(--line);background:var(--panel)}
   .allday .lbl{font-size:10px;color:var(--muted);padding:4px;text-align:right}
   .allday .grid{display:grid;grid-auto-rows:21px;gap:2px 0;padding:3px 0;min-height:27px}
-  .chip{border-radius:4px;padding:1px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 2px;line-height:19px}
+  .chip{border-radius:var(--rad);padding:1px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;margin:0 2px;line-height:19px}
   .wk-body{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;overscroll-behavior:contain}
   .wk-head .d.foc{background:#f4f7fb}
   .col.foc{background-color:#f9fbfd}.col.today.foc{background-color:#fff8f3}
@@ -89,14 +94,14 @@
   .col{position:relative;border-left:1px solid var(--line2);
        background-image:linear-gradient(var(--line2) 1px,transparent 1px);background-size:100% var(--hour)}
   .col.today{background-color:#fff8f3}
-  .ev{position:absolute;border-radius:5px;padding:2px 5px;font-size:11.5px;overflow:hidden;cursor:pointer;
+  .ev{position:absolute;border-radius:var(--rad);padding:2px 5px;font-size:11.5px;overflow:hidden;cursor:pointer;
       border-left:3px solid rgba(0,0,0,.25);line-height:1.3;user-select:none}
   .ev .t{font-size:10.5px;opacity:.85}
   .ev .rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
   .ev.dragging{opacity:.8;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:20}
   .ev:hover,.chip:hover{filter:brightness(.96)}
-  .nowline{position:absolute;left:0;right:0;height:2px;background:var(--today);z-index:5;pointer-events:none}
-  .nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--today)}
+  .nowline{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:5;pointer-events:none}
+  .nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--now)}
 
   /* チェック */
   .ck{display:inline-block;width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;vertical-align:-2px;margin-right:4px;opacity:.7;cursor:pointer;position:relative;flex:none}
@@ -115,7 +120,7 @@
   .mo-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
   .mbar{position:absolute;height:21px;margin:0;z-index:2}
   .mc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:3px 0;height:var(--morow);overflow:hidden;cursor:pointer;background:var(--panel)}
-  .mc.alt{background:#f3f5f9}
+  .mc.alt{background:var(--alt)}
   .mc.we-sat,.col.we-sat{background-color:var(--satbg)} .mc.we-sun,.col.we-sun{background-color:var(--sunbg)}
   .mc .n{font-size:12px;padding:0 6px 2px;display:inline-block}
   .mc.today .n{color:#fff;background:var(--today);border-radius:10px;margin-left:4px;padding:0 6px}
@@ -203,14 +208,13 @@
   /* ダークモード */
   html[data-theme=dark]{
     --bg:#15161a; --panel:#1e1f24; --line:#34363d; --line2:#2a2c32; --text:#e6e7ea; --muted:#9b9ea6; --accent:#5b8fc7;
-    --sun:#ff8a7a; --sat:#7fb2f0; color-scheme:dark;
+    --sun:#ff8a7a; --sat:#7fb2f0; --alt:#191a1e; color-scheme:dark;
   }
   html[data-theme=dark] .btn:hover{background:#2a2c32}
   html[data-theme=dark] #search,html[data-theme=dark] .opt-sel select,html[data-theme=dark] .f input,html[data-theme=dark] .f select,html[data-theme=dark] .f textarea,
   html[data-theme=dark] .rule-row input[type=text]{background:#26282e;color:var(--text);border-color:var(--line)}
   html[data-theme=dark] .note{background:#26282e}
   html[data-theme=dark] .sr:hover{background:#26282e}
-  html[data-theme=dark] .mc.alt{background:#191a1e}
   html[data-theme=dark] .col.today,html[data-theme=dark] .col.today.foc{background-color:#2a2420}
   html[data-theme=dark] .col.foc,html[data-theme=dark] .wk-head .d.foc{background-color:#1a1c21}
   html[data-theme=dark] .badge{background:#273322;color:#9cd18a} html[data-theme=dark] .badge.off{background:#26282e}
@@ -257,7 +261,6 @@
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
       <span class="title" id="title"></span>
-      <select class="btn" id="presetSel" title="表示セット"></select>
       <div class="seg">
         <button data-v="day">日</button>
         <button data-v="week" class="on">週</button>
@@ -268,40 +271,51 @@
       <button class="btn" id="setBtn" title="設定">⚙</button>
       <span id="status"></span>
     </div>
+    <div id="presetChips"></div>
     <div id="view"></div>
   </main>
 </div>
 
   <div id="setBg"><div id="setPanel" class="setp">
     <div class="sethead"><b>設定</b><button class="x" id="setClose" title="閉じる" style="font-size:20px">×</button></div>
-    <div class="stabs"><button class="stab on" data-st="disp">表示</button><button class="stab" data-st="color">色・枠</button><button class="stab" data-st="sets">表示セット</button><button class="stab" data-st="notif">通知</button><button class="stab" data-st="acct">アカウント</button><button class="stab" data-st="memo">その他</button></div>
+    <div class="stabs"><button class="stab on" data-st="disp">全般</button><button class="stab" data-st="sets">表示セット</button><button class="stab" data-st="look">色・外観</button><button class="stab" data-st="notif">通知</button><button class="stab" data-st="acct">アカウント</button><button class="stab" data-st="memo">その他</button></div>
     <div class="sgrp" data-g="disp">
-    <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
-    <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
-    <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
-    <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
+    <h3>全般（すべてのセット共通）</h3>
     <div class="opt-sel"><span>テーマ</span><select id="optTheme"><option value="auto">自動（端末に合わせる）</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div>
     <div class="opt-sel"><span>週の開始</span><select id="optWS"><option value="1">月曜</option><option value="0">日曜</option></select></div>
     <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
-    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動</div>
+    <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
+    <label class="opt"><input type="checkbox" id="optDoneAt"> チェックした日時を表示する</label>
+    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動、予定のない所を長押ししてドラッグすると時間帯を指定して追加、予定の長押しで移動</div>
     </div>
-    <div class="sgrp" data-g="color" hidden>
-    <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける（全体）</label>
-    <div class="opt-sel"><span>枠の色（全体）</span><input type="color" id="optFrame"></div>
+    <div class="sgrp" data-g="sets" hidden>
+    <h3>表示セットの一覧</h3>
+    <div class="hint" style="margin-bottom:8px">▲▼で並び順、名前、色（トップバーのチップとアプリのテーマ色）。新しいセットは、サイドバーの「＋ 今の表示をセットに保存」で作れます。</div>
+    <div id="setList"></div>
+    <h3>セット別の設定：<span id="curSetName"></span></h3>
+    <div class="hint" style="margin-bottom:8px">ここから下は、いま選んでいるセットごとに保存されます（カレンダーの濃さ、最後に使った表示も同様）。</div>
+    <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
+    <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
+    <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
+    <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける</label>
+    <div class="opt-sel"><span>枠の色</span><input type="color" id="optFrame"></div>
     <div class="opt-sel"><span>枠の幅 <b id="optFrameWv"></b>px</span><input type="range" id="optFrameW" min="1" max="6" step="1" style="width:110px"></div>
     <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
     <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
     <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
     <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
+    </div>
+    <div class="sgrp" data-g="look" hidden>
+    <h3>画面の色（<span id="uiThemeName"></span>テーマ用）</h3>
+    <div class="hint" style="margin-bottom:6px">ライトとダークで別々に保存されます。表示セットの色を選んでいるときは、強調色はセットの色が優先されます。</div>
+    <div id="uiList"></div>
+    <div class="uirow"><span>文字の大きさ <b id="uiFsV"></b>px</span><input type="range" data-uin="fs" min="11" max="17" step="1" style="width:120px"></div>
+    <div class="uirow"><span>予定の角の丸み <b id="uiRadV"></b>px</span><input type="range" data-uin="rad" min="0" max="12" step="1" style="width:120px"></div>
+    <button class="small-btn" id="uiReset" style="margin-top:8px">このテーマの色を初期値に戻す</button>
     <h3>キーワード色分け</h3>
     <div class="hint" style="margin-bottom:8px">件名に含まれる語で色を上書き（上ほど優先）</div>
     <div id="ruleList"></div>
     <button class="small-btn" id="addRule">＋ ルールを追加</button>
-    </div>
-    <div class="sgrp" data-g="sets" hidden>
-    <h3>表示セット</h3>
-    <div class="hint" style="margin-bottom:8px">▲▼で並び順、色はそのセットを選んだときのアプリのテーマ色になります。セットごとのカレンダーの濃さも、セットを選んだ状態でスライダーを動かすと自動で保存されます。新しいセットは、サイドバーの「＋ 今の表示をセットに保存」で作れます。</div>
-    <div id="setList"></div>
     </div>
     <div class="sgrp" data-g="notif" hidden>
     <h3>通知</h3>
@@ -413,7 +427,7 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
   hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null,
-  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2 };
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
 const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
@@ -424,6 +438,24 @@ function applyTheme(){
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#1e1f24' : '#ffffff';
 }
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); render(); });
+const UI_VARS = [['bg','--bg','背景'],['panel','--panel','パネル（ヘッダー・サイドバー）'],['text','--text','文字'],['muted','--muted','薄い文字'],
+  ['accent','--accent','強調色（ボタン・選択中）'],['today','--today','今日の印'],['now','--now','現在時刻の線'],['sun','--sun','日曜・祝日の文字'],['sat','--sat','土曜の文字'],
+  ['line','--line','罫線（濃）'],['line2','--line2','罫線（薄・時間の線）'],['alt','--alt','月表示：奇数月の背景']];
+function applyUi(){
+  const r = document.documentElement.style, ui = state.settings.ui || {};
+  UI_VARS.forEach(([k, v]) => r.removeProperty(v));
+  const m = (isDark() ? ui.dark : ui.light) || {};
+  UI_VARS.forEach(([k, v]) => { if (m[k]) r.setProperty(v, m[k]); });
+  r.setProperty('--fs', (ui.fs || 13) + 'px'); r.setProperty('--rad', (ui.rad ?? 5) + 'px');
+}
+const hex6 = c => { c = String(c).trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + [...c.slice(1)].map(x => x + x).join(''); return /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000'; };
+function renderUiList(){
+  const cs = getComputedStyle(document.documentElement), ui = state.settings.ui || {}, m = (isDark() ? ui.dark : ui.light) || {};
+  document.getElementById('uiThemeName').textContent = isDark() ? 'ダーク' : 'ライト';
+  document.getElementById('uiList').innerHTML = UI_VARS.map(([k, v, l]) => `<div class="uirow"><span>${l}</span><input type="color" data-ui="${k}" value="${hex6(m[k] || cs.getPropertyValue(v))}"></div>`).join('');
+  document.querySelector('[data-uin=fs]').value = ui.fs || 13; document.getElementById('uiFsV').textContent = ui.fs || 13;
+  document.querySelector('[data-uin=rad]').value = ui.rad ?? 5; document.getElementById('uiRadV').textContent = ui.rad ?? 5;
+}
 function applyWeekendVars(){
   const r = document.documentElement.style, dk = isDark();
   const sat = state.settings.satBg || '#eef4fc', sun = state.settings.sunBg || '#fdf0ee';
@@ -450,7 +482,7 @@ const state = {
   cursor: new Date(),
   calendars: [],
   events: [],
-  done: new Set(),
+  done: new Set(), doneAt: {},
   settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
   info: { ntfy:false },
   modalOpen: false,
@@ -502,7 +534,7 @@ const isDone = e => state.done.has(keyOf(e));
 const visibleEvents = () => state.events.filter(e =>
   !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e)));
 const canCheck = e => { const c = calById(e.calendarId); return !(c && c.holiday); };
-const ckHtml = e => canCheck(e) ? `<span class="ck ${isDone(e)?'on':''}" data-ck="${esc(keyOf(e))}" title="チェック"></span>` : '';
+const ckHtml = e => canCheck(e) ? `<span class="ck ${isDone(e)?'on':''}" data-ck="${esc(keyOf(e))}" title="${esc(isDone(e) ? doneText(keyOf(e)) : 'チェック')}"></span>` : '';
 
 /* ========== 端末内キャッシュ（表示を速くするため） ========== */
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k) || '{}') || {}; }catch(e){ return {}; } }
@@ -519,10 +551,14 @@ const saveBoot = () => lsPut('cal.boot.v1', 'b', { cals: state.calendars, settin
 let saveTimer;
 const cloneO = o => JSON.parse(JSON.stringify(o || {}));
 // 今の透明度を、選択中のセット（なければ「すべて」）に記録する
+// セットごとに保存する設定
+const SET_KEYS = ['view','hideDone','hourStart','hourEnd','frameOn','frameColor','frameWidth','weekendOn','satBg','sunBg'];
 function syncOpacity(){
   const a = activePreset();
-  if (a === 'all' || a === 'custom') state.settings.opacityAll = cloneO(state.settings.opacity);
-  else if (state.settings.presets[+a]) state.settings.presets[+a].opacity = cloneO(state.settings.opacity);
+  const cfg = {}; SET_KEYS.forEach(k => cfg[k] = state.settings[k]);
+  const op = cloneO(state.settings.opacity);
+  if (a === 'all' || a === 'custom'){ state.settings.opacityAll = op; state.settings.cfgAll = cfg; }
+  else if (state.settings.presets[+a]){ state.settings.presets[+a].opacity = op; state.settings.presets[+a].cfg = cfg; }
 }
 function saveSettingsSoon(){
   syncOpacity();
@@ -557,7 +593,7 @@ async function load(opts){
   if (!(opts && opts.quiet)){
     // 前回の取得結果があれば、先にそれを表示してから裏で更新する（体感を速くする）
     const hit = lsGet('cal.events.v1')[ckey];
-    if (hit){ state.events = hit.events; state.done = new Set(hit.done || []); setStatus('更新中…'); }
+    if (hit){ state.events = hit.events; state.done = new Set(hit.done || []); state.doneAt = hit.doneAt || {}; setStatus('更新中…'); }
     else setStatus('読み込み中…');
     render();
   }
@@ -568,8 +604,8 @@ async function load(opts){
     const res = await call('listEvents', ids, toISO(s), toISO(e));
     if (seq !== loadSeq) return;
     state.events = res.events;
-    state.done = new Set(res.done || []);
-    if (!res.errors.length) lsPut('cal.events.v1', ckey, { events: res.events, done: res.done || [], t: Date.now() }, 30);
+    state.done = new Set(res.done || []); state.doneAt = res.doneAt || {};
+    if (!res.errors.length) lsPut('cal.events.v1', ckey, { events: res.events, done: res.done || [], doneAt: state.doneAt, t: Date.now() }, 30);
     lastLoad = Date.now();
     setStatus(res.errors.length ? `${res.errors.length}件のカレンダーで取得エラー` : '');
     if (!drag) render();
@@ -590,7 +626,7 @@ window.addEventListener('offline', () => setStatus('オフライン（保存済�
 
 /* ========== 描画 ========== */
 function render(){
-  applyTheme(); applyWeekendVars(); applyAccent();
+  applyTheme(); applyUi(); applyWeekendVars(); applyAccent();
   renderTitle();
   if (state.view === 'month') renderMonth(); else if (state.view === 'agenda') renderAgenda(); else renderDays();
 }
@@ -671,7 +707,7 @@ function renderDays(){
       const left = (x.col/x.cols)*100, width = (1/x.cols)*100;
       const cal = calById(x.e.calendarId), w = canWrite(cal);
       h += `<div class="ev ${isDone(x.e)?'done':''}" style="top:calc(var(--hour)*${top});height:calc(var(--hour)*${ht} - 2px);left:calc(${left}% + 1px);width:calc(${width}% - 3px);${styleFor(x.e,true)}" data-ev="${esc(keyOf(x.e))}" ${w?'data-drag="1"':''} title="${esc(x.e.title)}">
-              <div class="nm">${ckHtml(x.e)}${esc(x.e.title)}</div><div class="t">${hm(evStart(x.e))}–${hm(evEnd(x.e))}${x.e.location?' · '+esc(x.e.location):''}</div>${w?'<div class="rs"></div>':''}</div>`;
+              <div class="nm">${ckHtml(x.e)}${esc(x.e.title)}</div><div class="t">${hm(evStart(x.e))}–${hm(evEnd(x.e))}${x.e.location?' · '+esc(x.e.location):''}${doneBadge(x.e)}</div>${w?'<div class="rs"></div>':''}</div>`;
     });
     if (sameDay(d,today)){
       const m = today.getHours()*60 + today.getMinutes();
@@ -708,7 +744,7 @@ function renderAgenda(){
       const t = (x.allDay || isBar(x)) ? '終日' : `${hm(st)}–${hm(en)}`;
       const cal = calById(x.calendarId);
       h += `<div class="ag-e ${isDone(x) ? 'done' : ''}" data-ev="${esc(keyOf(x))}" style="${opSt(x)}"><span class="ag-t">${t}</span><span class="dot" style="background:${colorFor(x)}"></span>
-        <span class="nm" style="color:var(--text)">${ckHtml(x)}${esc(x.title)}</span><span class="sub">${esc([x.location, cal && cal.name].filter(Boolean).join(' · '))}</span></div>`;
+        <span class="nm" style="color:var(--text)">${ckHtml(x)}${esc(x.title)}</span><span class="sub">${esc([doneBadge(x).trim(), x.location, cal && cal.name].filter(Boolean).join(' · '))}</span></div>`;
     });
   }
   if (!any) h += `<div class="ag-empty">この期間に予定はありません</div>`;
@@ -828,11 +864,12 @@ function activePreset(){
   return i < 0 ? 'custom' : String(i);
 }
 function renderPresetSel(){
-  const sel = document.getElementById('presetSel'), act = activePreset();
-  sel.innerHTML = `<option value="all">すべて表示</option>` +
-    (state.settings.presets || []).map((p,i) => `<option value="${i}">${esc(p.name)}</option>`).join('') +
-    (act === 'custom' ? `<option value="custom">カスタム</option>` : '');
-  sel.value = act; applyAccent();
+  const box = document.getElementById('presetChips'), act = activePreset(), pr = state.settings.presets || [];
+  box.classList.toggle('has', pr.length > 0);
+  box.innerHTML = `<button class="tchip ${act === 'all' ? 'on' : ''}" data-tchip="all">すべて</button>` +
+    pr.map((p,i) => `<button class="tchip ${act === String(i) ? 'on' : ''}" data-tchip="${i}" ${p.color ? `style="--pc:${esc(p.color)}"` : ''}>${esc(p.name)}</button>`).join('') +
+    (act === 'custom' ? `<button class="tchip on" data-tchip="custom">カスタム</button>` : '');
+  applyAccent();
 }
 function applyPreset(v){
   if (v === 'custom') return;
@@ -841,15 +878,15 @@ function applyPreset(v){
   state.settings.hidden = pr ? (pr.hidden || []).slice() : [];
   const op = pr ? pr.opacity : state.settings.opacityAll;
   if (op) state.settings.opacity = cloneO(op);
+  const cfg = pr ? pr.cfg : state.settings.cfgAll;
+  if (cfg) SET_KEYS.forEach(k => { if (k in cfg && cfg[k] !== undefined) state.settings[k] = cfg[k]; });
+  state.view = state.settings.view || 'week'; moRange = null; renderDays.key = null; syncSeg();
   renderSide(); render(); saveSettingsSoon(); load();
 }
 // 選んでいるセットの色を、アプリのテーマ色にする
 function applyAccent(){
   const a = activePreset(), p = (a !== 'all' && a !== 'custom') ? state.settings.presets[+a] : null;
-  const r = document.documentElement.style;
-  if (p && p.color) r.setProperty('--accent', p.color); else r.removeProperty('--accent');
-  const sel = document.getElementById('presetSel');
-  sel.style.borderColor = p && p.color ? p.color : ''; sel.style.borderWidth = p && p.color ? '2px' : '';
+  if (p && p.color) document.documentElement.style.setProperty('--accent', p.color);
 }
 function renderPresetBar(){
   const pr = state.settings.presets || [], act = activePreset();
@@ -865,7 +902,7 @@ function renderPresetList(){
       <input type="text" data-pn="${i}" value="${esc(p.name)}"><input type="color" data-pc="${i}" value="${p.color || PALETTE[i % PALETTE.length]}" title="テーマ色">
       <button class="x" data-predel="${i}" title="削除">×</button></div>`).join('') : '<div class="hint">まだ表示セットがありません</div>';
 }
-document.getElementById('presetSel').onchange = e => applyPreset(e.target.value);
+document.getElementById('presetChips').onclick = e => { const b = e.target.closest('[data-tchip]'); if (b) applyPreset(b.dataset.tchip); };
 
 /* ---- サイドバー ---- */
 function renderSide(){
@@ -901,7 +938,9 @@ function renderSide(){
   document.getElementById('acctInfo').innerHTML = state.info.oauthReady ? '' :
     `連携の準備が未完了です。スクリプトプロパティに OAUTH_CLIENT_ID / OAUTH_CLIENT_SECRET を登録してください（README参照）。<br>承認済みのリダイレクトURI：<br><code style="word-break:break-all">${esc(state.info.redirectUri || '')}</code>`;
   // カレンダーの表示セット
-  renderPresetBar(); renderPresetList();
+  renderPresetBar(); renderPresetList(); renderUiList();
+  document.getElementById('optDoneAt').checked = state.settings.showDoneAt !== false;
+  { const a = activePreset(); document.getElementById('curSetName').textContent = a === 'all' ? 'すべて表示' : a === 'custom' ? 'カスタム' : state.settings.presets[+a].name; }
   document.getElementById('optTheme').value = state.settings.theme || 'auto';
   document.getElementById('optWS').value = String(weekStartDay());
   document.getElementById('optWN').checked = !!state.settings.weekNum;
@@ -970,6 +1009,9 @@ function drawLinks(){
     if (!linkCache[u]) call('fetchLinkInfo', u).then(info => { linkCache[u] = info; fill(info); }).catch(() => { linkCache[u] = { title:'', desc:'', site:'プレビューなし' }; fill(linkCache[u]); });
   });
 }
+const doneBadge = e => (state.settings.showDoneAt !== false && isDone(e) && state.doneAt[keyOf(e)]) ? ` ✓${fmtDt(state.doneAt[keyOf(e)])}` : '';
+const fmtDt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth()+1}/${d.getDate()} ${hm(d)}`; };
+const doneText = key => state.done.has(key) ? (state.doneAt[key] ? `✓ ${fmtDt(state.doneAt[key])} にチェック` : '✓ チェック済み') : '';
 const ATT_MARK = { accepted:'○', declined:'×', tentative:'△', needsAction:'？' };
 const attEmails = ev => (ev.attendees || []).filter(a => !a.resource).map(a => a.email);
 function openEditor(ev){
@@ -987,6 +1029,7 @@ function openEditor(ev){
   m.innerHTML = `
     <h2>${!isNew && canCheck(ev) ? `<span class="ck ${isDone(ev)?'on':''}" data-ck="${esc(keyOf(ev))}" style="color:${colorFor(ev)};width:16px;height:16px"></span>` : ''}
       ${isNew ? '新しい予定' : (ro ? '予定（閲覧のみ）' : '予定を編集')}</h2>
+    <div class="hint" id="doneInfo" style="margin:-6px 0 8px">${esc(isNew ? '' : doneText(keyOf(ev)))}</div>
     ${ev.recurring ? '<div class="note">繰り返し予定です。変更・削除はこの回だけに反映されます。</div>' : ''}
     <div class="f"><label>タイトル</label><input type="text" id="fTitle" value="${esc(ev.title||'')}" ${dis}></div>
     <div class="f"><label>カレンダー</label>
@@ -1164,9 +1207,12 @@ function newEventAt(date, minutes, allDay){
 async function toggleDone(key){
   const ev = state.events.find(e => keyOf(e) === key);
   const on = !state.done.has(key);
-  if (on) state.done.add(key); else state.done.delete(key);
+  if (on){ state.done.add(key); state.doneAt[key] = new Date().toISOString(); } else { state.done.delete(key); delete state.doneAt[key]; }
   render();
-  if (state.modalOpen) document.querySelectorAll(`#modal [data-ck]`).forEach(x => x.classList.toggle('on', on));
+  if (state.modalOpen){
+    document.querySelectorAll(`#modal [data-ck]`).forEach(x => x.classList.toggle('on', on));
+    const di = document.getElementById('doneInfo'); if (di) di.textContent = doneText(key);
+  }
   try{ await call('setDone', key, on, ev ? ymd(evStart(ev)) : ''); }
   catch(err){ setStatus('チェック保存エラー'); }
 }
@@ -1281,7 +1327,7 @@ document.addEventListener('pointermove', e => {
   }
 });
 // 長押しで移動モードになったあとは、指の動きで画面がスクロールしないようにする
-document.addEventListener('touchmove', e => { if (drag && drag.touch && !drag.pending) e.preventDefault(); }, { passive:false });
+document.addEventListener('touchmove', e => { if ((drag && drag.touch && !drag.pending) || (mk && mk.touch && mk.active)) e.preventDefault(); }, { passive:false });
 document.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
 document.addEventListener('pointercancel', () => {
   if (!drag) return;
@@ -1304,6 +1350,54 @@ document.addEventListener('pointerup', async () => {
   try{ await call('updateEvent', upd); await load({quiet:true}); }
   catch(err){ alert('移動できませんでした：' + (err.message||err)); load(); }
 });
+
+/* ========== 空きをドラッグして、時間帯を指定して予定を追加 ========== */
+let mk = null;
+const snap15 = m => Math.round(m / 15) * 15;
+function mkMinutes(y){ const r = mk.col.getBoundingClientRect(); return hourRange()[0]*60 + (y - r.top) / hourPx() * 60; }
+function mkDraw(){
+  const hS = hourRange()[0];
+  const a = Math.floor(Math.min(mk.m0, mk.m1) / 15) * 15, b = Math.max(a + 15, Math.ceil(Math.max(mk.m0, mk.m1) / 15) * 15);
+  mk.s = a; mk.e = b;
+  if (!mk.ghost){ mk.ghost = document.createElement('div'); mk.ghost.className = 'ghost'; mk.col.appendChild(mk.ghost); }
+  mk.ghost.style.top = `calc(var(--hour) * ${a/60 - hS})`; mk.ghost.style.height = `calc(var(--hour) * ${(b-a)/60})`;
+  const f = m => `${pad(Math.floor(m/60) % 24)}:${pad(m % 60)}`;
+  mk.ghost.textContent = `${f(a)}–${f(b)}`;
+}
+function mkEnd(){ if (mk){ clearTimeout(mk.timer); if (mk.ghost) mk.ghost.remove(); } mk = null; }
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const col = e.target.closest('.col');
+  if (!col || e.target.closest('.ev') || e.target.closest('[data-ck]') || state.modalOpen) return;
+  if (focusActive() && col.dataset.day !== curFocus()) return;
+  const touch = e.pointerType !== 'mouse';
+  mk = { col, touch, pending: touch, active: false, x0: e.clientX, y0: e.clientY, m0: 0, m1: 0 };
+  mk.m0 = mk.m1 = mkMinutes(e.clientY);
+  if (touch) mk.timer = setTimeout(() => {
+    if (!mk || !mk.pending) return;
+    mk.pending = false; mk.active = true; noSwipe = true; mkDraw(); if (navigator.vibrate) navigator.vibrate(15);
+  }, 450);
+});
+document.addEventListener('pointermove', e => {
+  if (!mk) return;
+  if (mk.pending){ if (Math.abs(e.clientX - mk.x0) > 8 || Math.abs(e.clientY - mk.y0) > 8) mkEnd(); return; }
+  if (!mk.active){ if (Math.abs(e.clientY - mk.y0) > 6){ mk.active = true; } else return; }
+  mk.m1 = mkMinutes(e.clientY); mkDraw();
+});
+document.addEventListener('pointerup', () => {
+  if (!mk) return;
+  const m = mk; mk = null; clearTimeout(m.timer);
+  if (m.ghost) m.ghost.remove();
+  if (!m.active || m.s == null) return;
+  justDragged = true; setTimeout(() => { justDragged = false; }, 120);
+  const def = defaultCal();
+  if (!def){ alert('書き込みできるカレンダーがありません'); return; }
+  const day = parseYmd(m.col.dataset.day);
+  const st = new Date(day); st.setHours(0, m.s, 0, 0);
+  const en = new Date(day); en.setHours(0, m.e, 0, 0);
+  openEditor({ calendarId: def.id, title: '', allDay: false, start: toISO(st), end: toISO(en), reminders: newReminders(false) });
+});
+document.addEventListener('pointercancel', mkEnd);
 
 /* ========== クリック処理 ========== */
 document.addEventListener('click', e => {
@@ -1376,6 +1470,14 @@ bothOn('input', e => {
     state.settings.opacity = state.settings.opacity || {};
     state.settings.opacity[t.dataset.op] = (+t.value) / 100; render(); saveSettingsSoon();
   }
+  if (t.dataset.ui){
+    const ui = state.settings.ui = state.settings.ui || { light:{}, dark:{} }, k = isDark() ? 'dark' : 'light';
+    ui[k] = ui[k] || {}; ui[k][t.dataset.ui] = t.value; render(); saveSettingsSoon();
+  }
+  if (t.dataset.uin){
+    const ui = state.settings.ui = state.settings.ui || { light:{}, dark:{} };
+    ui[t.dataset.uin] = +t.value; document.getElementById(t.dataset.uin === 'fs' ? 'uiFsV' : 'uiRadV').textContent = t.value; render(); saveSettingsSoon();
+  }
   if (t.dataset.pn !== undefined){ state.settings.presets[+t.dataset.pn].name = t.value; renderPresetBar(); renderPresetSel(); saveSettingsSoon(); }
   if (t.dataset.pc !== undefined){ state.settings.presets[+t.dataset.pc].color = t.value; renderPresetBar(); applyAccent(); saveSettingsSoon(); }
   if (t.dataset.frm){ state.settings.frames = state.settings.frames || {}; state.settings.frames[t.dataset.frm] = t.value; render(); saveSettingsSoon(); }
@@ -1405,6 +1507,7 @@ bothOn('change', e => {
   if (t.dataset.frm){ renderSide(); }
   if (t.id === 'optFrameOn'){ state.settings.frameOn = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optTheme'){ state.settings.theme = t.value; render(); saveSettingsSoon(); }
+  if (t.id === 'optDoneAt'){ state.settings.showDoneAt = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optWN'){ state.settings.weekNum = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optWS'){ state.settings.weekStart = +t.value; state.focusDay = null; moRange = null; renderDays.key = null; saveSettingsSoon(); load(); }
   if (t.id === 'optNewRem'){ state.settings.newReminder = t.value; saveSettingsSoon(); }
@@ -1415,6 +1518,10 @@ bothOn('click', async e => {
     if (!confirm(`${ad} の連携を解除しますか？（Googleカレンダー側の予定は消えません）`)) return;
     try{ await call('removeAccount', ad); await reloadCalendars(); }catch(err){ alert('解除できませんでした：' + (err.message||err)); }
     return;
+  }
+  if (e.target.id === 'uiReset'){
+    const ui = state.settings.ui = state.settings.ui || { light:{}, dark:{} };
+    ui[isDark() ? 'dark' : 'light'] = {}; render(); renderUiList(); saveSettingsSoon(); return;
   }
   const mv = e.target.closest('[data-premv]');
   if (mv){
@@ -1443,7 +1550,7 @@ bothOn('click', async e => {
   if (e.target.dataset.presave){
     const name = (prompt('セットの名前（例：仕事、プライベート）') || '').trim();
     if (!name) return;
-    state.settings.presets = (state.settings.presets || []).filter(p => p.name !== name).concat([{ name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), color: PALETTE[(state.settings.presets || []).length % PALETTE.length] }]);
+    state.settings.presets = (state.settings.presets || []).filter(p => p.name !== name).concat([{ name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), cfg: SET_KEYS.reduce((o,k) => (o[k] = state.settings[k], o), {}), color: PALETTE[(state.settings.presets || []).length % PALETTE.length] }]);
     renderSide(); saveSettingsSoon(); return;
   }
   const d = e.target.dataset.rd;
@@ -1575,7 +1682,7 @@ async function init(){
     state.info = info || state.info;
     if (settings) state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), settings);
     state.view = state.settings.view || 'week';
-    applyTheme(); applyWeekendVars();
+    applyTheme(); applyUi(); applyWeekendVars();
     if (state.settings.hourPxMobile && isMobile()) document.documentElement.style.setProperty('--hour', state.settings.hourPxMobile + 'px');
     appEl.classList.toggle('nosb', !!state.settings.sideClosed && !isMobile());
     syncSeg();
@@ -1622,7 +1729,7 @@ var Demo = (function(){
     { id:id(), calendarId:'holiday#holiday', title:'祝日（例）', allDay:true, start:ymd(addDays(ws,4)), end:ymd(addDays(ws,5)) },
     { id:id(), calendarId:'yy', title:'YY096 提出', allDay:true, start:ymd(addDays(ws,11)), end:ymd(addDays(ws,12)) },
   ].map(e => Object.assign({ location:'', description:'', recurring:false, htmlLink:'', reminders:{useDefault:true, minutes:[]} }, e));
-  let done = new Set(['kento|d3']);
+  let done = new Set(['kento|d3']); const doneAt = { 'kento|d3': new Date(Date.now() - 36e5).toISOString() };
   let settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), { rules:[{ keyword:'YY096', color:'#2f6db5' }] });
   const clone = o => JSON.parse(JSON.stringify(o));
   return {
@@ -1634,7 +1741,7 @@ var Demo = (function(){
     saveSettings: s => { settings = clone(s); return true; },
     listEvents: (ids, tmin, tmax) => {
       const a = new Date(tmin), b = new Date(tmax);
-      return { events: clone(events.filter(e => evStart(e) < b && evEnd(e) > a)), errors: [], done: [...done] };
+      return { events: clone(events.filter(e => evStart(e) < b && evEnd(e) > a)), errors: [], done: [...done], doneAt: clone(doneAt) };
     },
     searchEvents: (ids, q, from, to) => ({ events: clone(events.filter(e => ids.includes(e.calendarId) && e.title.toLowerCase().includes(q.toLowerCase()) && (!from || evEnd(e) > new Date(from)) && (!to || evStart(e) < new Date(to)))).sort((a,b)=>evStart(a)-evStart(b)), errors: [], done: [...done] }),
     createEvent: ev => {
@@ -1660,7 +1767,7 @@ var Demo = (function(){
       return ev.id;
     },
     deleteEvent: (cid, eid) => { events = events.filter(e => e.id !== eid); done.delete(cid+'|'+eid); return true; },
-    setDone: (key, on) => { if (on) done.add(key); else done.delete(key); return true; },
+    setDone: (key, on) => { if (on){ done.add(key); doneAt[key] = new Date().toISOString(); } else { done.delete(key); delete doneAt[key]; } return true; },
   };
 })();
 
