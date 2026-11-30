@@ -143,7 +143,7 @@
   #modal h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
   .f{margin-bottom:10px}
   .f > label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
-  .f input[type=text],.f input[type=date],.f input[type=time],.f select,.f textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+  .f input[type=text],.f input[type=date],.f input[type=time],.f input[type=number],.f select,.f textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
   .f textarea{min-height:64px;resize:vertical}
   .row2{display:flex;gap:8px}.row2>*{flex:1}
   .note{font-size:11px;color:var(--muted);background:#f6f5f2;border-radius:6px;padding:6px 8px;margin-bottom:10px}
@@ -201,8 +201,50 @@
   .srbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
   .srbar input[type=text]{flex:1;min-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text)}
   .srbar select{padding:5px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text);max-width:48%}
-  .ev,.ev *{-webkit-touch-callout:none}
+  .ev,.ev *,.mc .chip,.mbar{-webkit-touch-callout:none}
+  .mc .chip,.mbar{user-select:none;-webkit-user-select:none}
   .ev.lp{box-shadow:0 0 0 2px var(--accent)}
+
+  /* 確認ダイアログ（alert / confirm / prompt の代わり） */
+  #dlgBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:90}
+  #dlg{background:var(--panel);color:var(--text);border-radius:12px;width:min(360px,90vw);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  #dlg .msg{white-space:pre-wrap;line-height:1.6;margin-bottom:12px;word-break:break-word}
+  #dlg input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text);margin-bottom:6px}
+  #dlg .actions{margin-top:8px}
+  #dlg .choices{display:flex;flex-direction:column;gap:6px}
+  #dlg .choices .btn{text-align:left;padding:9px 12px}
+  /* 下に出る通知（元に戻す） */
+  #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:95;background:#2b2d33;color:#fff;border-radius:10px;padding:8px 10px 8px 14px;display:none;align-items:center;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.3);max-width:92vw}
+  #toast button{border:none;background:none;color:#8fc1ff;font-weight:600;padding:4px 6px}
+  /* 月表示のドラッグ */
+  .mc.drop{box-shadow:inset 0 0 0 2px var(--accent)}
+  .mdrag{position:fixed;z-index:40;pointer-events:none;opacity:.9;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:180px}
+  /* 六曜 */
+  .rk{font-size:9.5px;color:var(--muted);margin-left:2px}
+  .rk.good{color:var(--sun)}
+  .wk-head .d .rk{display:block;margin:0;line-height:1.2}
+  .mc .rk{vertical-align:top;line-height:18px}
+  /* ミニカレンダー */
+  #miniBg{position:fixed;inset:0;display:none;z-index:55}
+  #mini{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px;width:268px}
+  #mini .mh{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+  #mini .mh b{flex:1;text-align:center;font-size:14px;cursor:pointer}
+  #mini .mh .btn{padding:2px 9px}
+  #mini .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+  #mini .mg .w{font-size:10px;color:var(--muted);padding:2px 0}
+  #mini .mg .w.su{color:var(--sun)} #mini .mg .w.sa{color:var(--sat)}
+  #mini .md{position:relative;border:none;background:none;padding:5px 0 7px;border-radius:7px;color:var(--text);font-size:12.5px}
+  #mini .md:hover{background:var(--line2)}
+  #mini .md.out{color:var(--muted);opacity:.55}
+  #mini .md.su,#mini .md.hol{color:var(--sun)} #mini .md.sa{color:var(--sat)}
+  #mini .md.inr{background:color-mix(in srgb, var(--accent) 14%, transparent)}
+  #mini .md.today{color:#fff;background:var(--today);font-weight:600}
+  #mini .md.has::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent);opacity:.7}
+  #mini .md .r{display:block;font-size:8px;line-height:1;color:var(--muted)}
+  #mini .md.today .r{color:#fff}
+  #mini .yg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  #mini .yg .btn{padding:8px 0}
+  #mini .mf{display:flex;justify-content:space-between;margin-top:8px}
 
   /* ダークモード */
   html[data-theme=dark]{
@@ -224,11 +266,14 @@
     :root{--gutter:34px;--hour:44px;--morow:100px}
     #toolbar{flex-wrap:wrap;gap:4px;padding:calc(6px + env(safe-area-inset-top, 0px)) 6px 6px}
     #toolbar .btn{padding:5px 8px}
-    .seg button{padding:5px 7px}
+    .seg button{padding:5px 6px}
+    #toolbar .ib{padding:5px 5px !important}
     .nt{display:none}
     #presetChips{order:5;flex:0 0 100%;margin:2px 0 0;padding-bottom:2px}
     .wk-head .d .num{font-size:15px}
     .wk-head .d.today .num{width:24px;height:24px;line-height:24px}
+    .wk-head .d .rk{font-size:8px}
+    .mc .rk{font-size:8.5px}
     .wk-head .d .hname{font-size:8px;line-height:1.1;white-space:normal;max-height:18px;overflow:hidden;word-break:break-all}
     .wk7 .ev{font-size:10px;padding:1px 2px}.wk7 .ev .t{display:none}
     .wk7 .ev .ck,.wk7 .chip .ck{display:none}
@@ -246,6 +291,7 @@
       <button class="btn" id="todayBtn">今日</button>
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
+      <button class="btn ib" id="miniBtn" title="日付へ移動（g）" aria-label="日付へ移動" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
       <span class="title" id="title"></span>
       <div id="presetChips"></div>
       <div class="seg">
@@ -255,8 +301,8 @@
         <button data-v="agenda">一覧</button>
       </div>
       <button class="btn primary" id="newBtn" title="予定を追加">＋<span class="nt"> 予定</span></button>
-      <button class="btn" id="searchBtn" title="検索" aria-label="検索" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-      <button class="btn" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="btn ib" id="searchBtn" title="検索" aria-label="検索" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="btn ib" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <span id="status"></span>
     </div>
     <div id="view"></div>
@@ -273,6 +319,8 @@
     <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
     <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
     <label class="opt"><input type="checkbox" id="optDoneAt"> チェックした日時を表示する</label>
+    <div class="opt-sel"><span>六曜</span><select id="optRk"><option value="all">すべて表示</option><option value="good">大安・友引だけ表示</option><option value="off">表示しない</option></select></div>
+    <label class="opt"><input type="checkbox" id="optDedup"> 複数のカレンダーに入っている同じ予定は1つにまとめる</label>
     <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を、月表示でピンチすると1行の高さ（表示できる予定の数）を調整、左右スワイプで前後へ移動、予定のない所を長押ししてドラッグすると時間帯を指定して追加、予定の長押しで移動</div>
     </div>
     <div class="sgrp" data-g="sets" hidden>
@@ -329,6 +377,9 @@
     </div>
   </div></div>
 <div id="modalBg"><div id="modal"></div></div>
+<div id="dlgBg"><div id="dlg"></div></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn">元に戻す</button></div>
+<div id="miniBg"><div id="mini"></div></div>
 <div id="loginBg"><div id="login"><h2>MyCalendar</h2><p>Googleアカウントでログイン</p><div id="gbtn"></div><div id="loginMsg"></div></div></div>
 
 <script>
@@ -339,9 +390,9 @@ const GOOGLE_CLIENT_ID = '1029463296943-vp8tgr3j86iou09na1rdpl7kkot8h3el.apps.go
 const IS_DEMO = location.protocol === 'file:' || location.protocol === 'data:' || location.hostname === 'localhost' || location.search.includes('demo');
 const getToken = () => { try{ return localStorage.getItem('cal.session') || ''; }catch(e){ return ''; } };
 const setToken = t => { try{ t ? localStorage.setItem('cal.session', t) : localStorage.removeItem('cal.session'); }catch(e){} };
-async function apiCall(fn, args){
+async function apiCall(fn, args, keepalive){
   const r = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-    body: JSON.stringify({ fn, args, token: getToken() }) });
+    body: JSON.stringify({ fn, args, token: getToken() }), keepalive: !!keepalive });
   const j = await r.json();
   if (!j.ok){ const e = new Error(j.error || 'エラー'); e.auth = !!j.auth; throw e; }
   return j.result;
@@ -350,6 +401,41 @@ function call(fn, ...args){
   if (IS_DEMO) return new Promise((res, rej) => { try { res(Demo[fn](...args)); } catch(e){ rej(e); } });
   return apiCall(fn, args).catch(e => { if (e.auth){ setToken(''); showLogin(e.message); } throw e; });
 }
+
+/* ---- ダイアログ（alert / confirm / prompt の代わり）と、下に出る通知 ---- */
+let dlgOpen = false;
+function dialog(html, setup){
+  return new Promise(resolve => {
+    const bg = document.getElementById('dlgBg'), box = document.getElementById('dlg');
+    box.innerHTML = html; bg.style.display = 'flex'; dlgOpen = true;
+    const key = e => {
+      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(null); }
+      else if (e.key === 'Enter' && box.querySelector('[data-enter]')){ e.preventDefault(); e.stopPropagation(); box.querySelector('[data-enter]').click(); }
+    };
+    const done = v => { bg.style.display = 'none'; dlgOpen = false; box.innerHTML = ''; document.removeEventListener('keydown', key, true); resolve(v); };
+    document.addEventListener('keydown', key, true);
+    bg.onclick = e => { if (e.target === bg) done(null); };
+    box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => done(b.dataset.v === '__input' ? box.querySelector('input').value : b.dataset.v));
+    if (setup) setup(box);
+  });
+}
+const uiAlert = msg => dialog(`<div class="msg">${esc(msg)}</div><div class="actions"><button class="btn primary" data-v="ok" data-enter>OK</button></div>`);
+const uiConfirm = (msg, ok = 'OK', danger = false) => dialog(`<div class="msg">${esc(msg)}</div><div class="actions"><button class="btn" data-v="">キャンセル</button><button class="btn ${danger ? 'danger' : 'primary'}" data-v="ok" data-enter>${esc(ok)}</button></div>`).then(v => v === 'ok');
+const uiPrompt = (msg, def = '') => dialog(`<div class="msg">${esc(msg)}</div><input type="text" value="${esc(def)}"><div class="actions"><button class="btn" data-v="">キャンセル</button><button class="btn primary" data-v="__input" data-enter>OK</button></div>`,
+  box => setTimeout(() => box.querySelector('input').focus(), 30)).then(v => (v == null || v === '') ? null : v);
+// 選択肢から1つ選ぶ（opts = [[値, 表示], ...]）。キャンセルは null
+const uiChoose = (msg, opts) => dialog(`<div class="msg">${esc(msg)}</div><div class="choices">${opts.map(([v, l]) => `<button class="btn" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div><div class="actions"><button class="btn" data-v="">キャンセル</button></div>`).then(v => v || null);
+
+let toastTimer = 0, toastAct = null;
+function toast(msg, undo, ms){
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastBtn').style.display = undo ? '' : 'none';
+  toastAct = undo || null;
+  document.getElementById('toast').style.display = 'flex';
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms || 5000);
+}
+function hideToast(){ document.getElementById('toast').style.display = 'none'; toastAct = null; }
+document.getElementById('toastBtn').onclick = () => { const a = toastAct; hideToast(); if (a) a(); };
 
 /* ---- Googleログイン ---- */
 let gisReady = false;
@@ -401,7 +487,95 @@ function evEnd(e){ return e.allDay ? parseYmd(e.end) : new Date(e.end); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const keyOf = e => e.calendarId + '|' + e.id;
 const hourPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hour'));
-const isMobile = () => window.innerWidth < 760;
+const isMobile = () => window.innerWidth <= 760; // CSS の @media (max-width:760px) と同じ判定
+
+/* ========== 六曜（旧暦を天文計算で求める。JST基準） ========== */
+const Rokuyo = (() => {
+  const R = Math.PI / 180, S = x => Math.sin(x * R);
+  const NAMES = ['大安','赤口','先勝','友引','先負','仏滅'];
+  const DT = 70 / 86400; // TT - UT（約70秒）
+  const jdToDay = jd => Math.floor(((jd - 2440587.5) * 864e5 + 9 * 36e5) / 864e5); // JD(UT) → JSTの日番号（1970-01-01 = 0）
+  // 朔（新月）の時刻 JD(UT)：Meeus『天体計算』49章（主要項）
+  function newMoon(k){
+    const T = k / 1236.85, T2 = T*T, T3 = T2*T, T4 = T3*T;
+    let jde = 2451550.09766 + 29.530588861*k + 0.00015437*T2 - 0.00000015*T3 + 0.00000000073*T4;
+    const E = 1 - 0.002516*T - 0.0000074*T2;
+    const M = 2.5534 + 29.1053567*k - 0.0000014*T2 - 0.00000011*T3;
+    const Mp = 201.5643 + 385.81693528*k + 0.0107582*T2 + 0.00001238*T3 - 0.000000058*T4;
+    const F = 160.7108 + 390.67050284*k - 0.0016118*T2 - 0.00000227*T3 + 0.000000011*T4;
+    const O = 124.7746 - 1.56375588*k + 0.0020672*T2 + 0.00000215*T3;
+    jde += -0.4072*S(Mp) + 0.17241*E*S(M) + 0.01608*S(2*Mp) + 0.01039*S(2*F) + 0.00739*E*S(Mp-M)
+      - 0.00514*E*S(Mp+M) + 0.00208*E*E*S(2*M) - 0.00111*S(Mp-2*F) - 0.00057*S(Mp+2*F) + 0.00056*E*S(2*Mp+M)
+      - 0.00042*S(3*Mp) + 0.00042*E*S(M+2*F) + 0.00038*E*S(M-2*F) - 0.00024*E*S(2*Mp-M) - 0.00017*S(O)
+      - 0.00007*S(Mp+2*M) + 0.00004*S(2*Mp-2*F) + 0.00004*S(3*M) + 0.00003*S(Mp+M-2*F) + 0.00003*S(2*Mp+2*F)
+      - 0.00003*S(Mp+M+2*F) + 0.00003*S(Mp-M+2*F) - 0.00002*S(Mp-M-2*F) - 0.00002*S(3*Mp+M) + 0.00002*S(4*Mp);
+    return jde - DT;
+  }
+  // 太陽の視黄経（度）：Meeus 25章（低精度）
+  function sunLon(jd){
+    const T = (jd + DT - 2451545) / 36525;
+    const L0 = 280.46646 + 36000.76983*T + 0.0003032*T*T;
+    const M = 357.52911 + 35999.05029*T - 0.0001537*T*T;
+    const C = (1.914602 - 0.004817*T - 0.000014*T*T)*S(M) + (0.019993 - 0.000101*T)*S(2*M) + 0.000289*S(3*M);
+    const l = L0 + C - 0.00569 - 0.00478*S(125.04 - 1934.136*T);
+    return ((l % 360) + 360) % 360;
+  }
+  // 太陽黄経が target 度になる時刻（jd0 付近から）
+  function sunAt(target, jd0){
+    let jd = jd0;
+    for (let i = 0; i < 6; i++){ let d = target - sunLon(jd); d = ((d + 540) % 360) - 180; jd += d / 0.98565; }
+    return jd;
+  }
+  const months = new Map(); // 朔の番号k → { start, end, month, leap }
+  // k0 の前後の月に、月の番号と閏月を付ける。冬至を含む月を11月とし、
+  // 冬至から次の冬至までが13か月ある年は、最初の「中気を含まない月」を閏月とする（2033年問題もこれで解決）
+  function monthsAround(k0){
+    if (months.has(k0 - 1) && months.has(k0) && months.has(k0 + 1)) return;
+    const list = [];
+    for (let k = k0 - 16; k <= k0 + 17; k++) list.push({ k, start: jdToDay(newMoon(k)) });
+    for (let i = 0; i < list.length - 1; i++){
+      const m = list[i], end = list[i + 1].start;
+      m.end = end; m.zq = [];
+      let t = Math.ceil(sunLon(m.start - 9/24 + 2440587.5) / 30 + 1e-9) * 30, jd = m.start + 2440587.5;
+      for (;;){ jd = sunAt(t % 360, jd); if (jdToDay(jd) >= end) break; m.zq.push(t % 360); t += 30; jd += 25; }
+    }
+    list.pop();
+    const ws = list.map((m, i) => m.zq.includes(270) ? i : -1).filter(i => i >= 0);
+    for (let w = 0; w < ws.length - 1; w++){
+      const a = ws[w], b = ws[w + 1], leapYear = b - a === 13;
+      let num = 11, leapDone = !leapYear;
+      for (let i = a; i < b; i++){
+        const m = list[i];
+        if (i > a){
+          if (!leapDone && !m.zq.length){ m.leap = true; leapDone = true; }
+          else { num = num % 12 + 1; m.leap = false; }
+        } else m.leap = false;
+        m.month = num;
+        if (!months.has(m.k)) months.set(m.k, { start: m.start, end: m.end, month: m.month, leap: m.leap });
+      }
+    }
+  }
+  /** 旧暦 { month, day, leap } */
+  function lunar(date){
+    const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5);
+    const k0 = Math.floor((day + 2440587.5 - 2451550.09766) / 29.530588861);
+    monthsAround(k0);
+    for (let k = k0 - 1; k <= k0 + 1; k++){
+      const m = months.get(k);
+      if (m && day >= m.start && day < m.end) return { month: m.month, day: day - m.start + 1, leap: m.leap };
+    }
+    return null;
+  }
+  const memo = new Map();
+  function name(date){
+    const key = date.getFullYear() * 10000 + date.getMonth() * 100 + date.getDate();
+    if (memo.has(key)) return memo.get(key);
+    const l = lunar(date), r = l ? NAMES[(l.month + l.day) % 6] : '';
+    memo.set(key, r);
+    return r;
+  }
+  return { name, lunar };
+})();
 
 /* ========== 通知の選択肢 ========== */
 const REM_TIMED = [[0,'予定の時刻'],[5,'5分前'],[10,'10分前'],[15,'15分前'],[30,'30分前'],[60,'1時間前'],[120,'2時間前'],[1440,'1日前'],[2880,'2日前'],[10080,'1週間前']];
@@ -413,13 +587,12 @@ function labelMin(m, allDay){
   if (m % 60 === 0) return `${m/60}時間前`;
   return `${m}分前`;
 }
-const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR','平日（月〜金）'],['FREQ=WEEKLY','毎週'],['FREQ=MONTHLY','毎月'],['FREQ=YEARLY','毎年']];
 
 /* ========== 状態 ========== */
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
   hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null, moRowPx:null, moRowPxPc:null,
-  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, rokuyo:'all', dedup:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
 const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
@@ -479,7 +652,10 @@ const state = {
   settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
   info: { ntfy:false },
   modalOpen: false,
+  dups: new Map(),
 };
+// 削除の予約（「元に戻す」を押せるよう、数秒後にサーバーへ送る）。予約中の予定は表示しない
+const pendingDel = [];
 
 function textColor(hex){
   const h = hex.replace('#',''); const r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
@@ -523,9 +699,38 @@ function frameOf(ev){
 }
 const frameSt = ev => { const f = frameOf(ev); return f ? `box-shadow:inset 0 0 0 ${state.settings.frameWidth || 2}px ${f};` : ''; };
 const isDone = e => state.done.has(keyOf(e));
-const visibleEvents = () => state.events.filter(e =>
-  !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e)));
-const canCheck = e => { const c = calById(e.calendarId); return !(c && c.holiday); };
+const isTmp = e => String(e.id || '').startsWith('tmp:'); // 作成中（サーバーの返事待ち）の予定
+const visibleEvents = () => dedupe(state.events.filter(e =>
+  !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e))
+  && !pendingDel.some(p => p.match(e))));
+// 複数のカレンダーに入っている同じ予定（iCalUID と開始が同じ）を1つにまとめる。
+// 編集できるカレンダー → メインのカレンダーの順に優先し、残りは state.dups に記録する
+function dedupe(list){
+  state.dups = new Map();
+  if (state.settings.dedup === false) return list;
+  const rank = e => { const c = calById(e.calendarId); return (canWrite(c) ? 0 : 2) + (c && c.primary ? 0 : 1); };
+  const groups = new Map();
+  list.forEach(e => {
+    const k = e.iCalUID ? e.iCalUID + '|' + e.start : keyOf(e) + '|single';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  });
+  const out = [];
+  groups.forEach(g => {
+    if (g.length > 1){ g.sort((a,b) => rank(a) - rank(b)); state.dups.set(keyOf(g[0]), g.slice(1).map(x => x.calendarId)); }
+    out.push(g[0]);
+  });
+  return out;
+}
+const canCheck = e => { const c = calById(e.calendarId); return !(c && c.holiday) && !isTmp(e); };
+// 六曜（設定：all / good＝大安・友引だけ / off）
+function rkName(d){
+  const m = state.settings.rokuyo || 'all';
+  if (m === 'off') return '';
+  const r = Rokuyo.name(d);
+  return (m === 'good' && r !== '大安' && r !== '友引') ? '' : r;
+}
+const rkHtml = d => { const r = rkName(d); return r ? `<span class="rk ${r === '大安' || r === '友引' ? 'good' : ''}">${r}</span>` : ''; };
 const ckHtml = e => canCheck(e) ? `<span class="ck ${isDone(e)?'on':''}" data-ck="${esc(keyOf(e))}" title="${esc(isDone(e) ? doneText(keyOf(e)) : 'チェック')}"></span>` : '';
 
 /* ========== 端末内キャッシュ（表示を速くするため） ========== */
@@ -666,7 +871,7 @@ function renderDays(){
   let h = `<div class="wk-head" style="${cols}"><div class="wn">${n === 7 && state.settings.weekNum ? 'W' + weekNo(ws) : ''}</div>`;
   days.forEach(d => {
     const cls = ['d', ymd(d)===fd?'foc':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':''].join(' ');
-    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}</div>`;
+    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${rkHtml(d)}${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}</div>`;
   });
   h += `</div>`;
 
@@ -730,7 +935,7 @@ function renderAgenda(){
     if (!list.length && !sameDay(d,today)) continue;
     any = true;
     const cls = [sameDay(d,today)?'today':'', d.getDay()===6?'sat':'', d.getDay()===0?'sun':'', hol.has(ymd(d))?'hol':''].join(' ');
-    h += `<div class="ag-d ${cls}" data-goto="${ymd(d)}" data-day-view="1"><b>${d.getMonth()+1}/${d.getDate()}</b>（${DOW[d.getDay()]}）${hol.has(ymd(d)) ? ' ' + esc(hol.get(ymd(d))) : ''}${sameDay(d,today)?' 今日':''}</div>`;
+    h += `<div class="ag-d ${cls}" data-goto="${ymd(d)}" data-day-view="1"><b>${d.getMonth()+1}/${d.getDate()}</b>（${DOW[d.getDay()]}）${rkHtml(d)}${hol.has(ymd(d)) ? ' ' + esc(hol.get(ymd(d))) : ''}${sameDay(d,today)?' 今日':''}</div>`;
     if (!list.length) h += `<div class="ag-empty" style="padding:10px 14px;text-align:left">予定はありません</div>`;
     list.forEach(x => {
       const st = evStart(x), en = evEnd(x);
@@ -802,7 +1007,7 @@ function renderMonth(){
       const MAX = (list.length + extra > avail) ? Math.max(0, avail - 1) : list.length;
       const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
       const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
-      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}${k===0 && state.settings.weekNum ? `<span class="wnl">W${weekNo(ws)}</span>` : ''}<div style="height:${L*21}px"></div>`;
+      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${rkHtml(d)}${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}${k===0 && state.settings.weekNum ? `<span class="wnl">W${weekNo(ws)}</span>` : ''}<div style="height:${L*21}px"></div>`;
       list.slice(0,MAX).forEach(e => {
         const dn2 = isDone(e) ? 'done' : '';
         if (e.allDay) h += `<div class="chip solid ${dn2}" style="${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
@@ -850,11 +1055,23 @@ function onMoScroll(){
 }
 
 /* ---- 表示セット ---- */
+// 選んでいるセット：'all' / 'custom' / セットの番号（文字列）。選んだセットは id で覚える
+// （以前は非表示カレンダーの組み合わせから逆算していたため、中身が同じセットを区別できなかった）
+const newPresetId = () => 'p' + Math.random().toString(36).slice(2, 10);
 function activePreset(){
-  const h = JSON.stringify([...state.settings.hidden].sort());
-  if (!state.settings.hidden.length) return 'all';
-  const i = (state.settings.presets || []).findIndex(p => JSON.stringify([...p.hidden].sort()) === h);
-  return i < 0 ? 'custom' : String(i);
+  const pr = state.settings.presets || [], id = state.settings.activeSet;
+  if (id){ const i = pr.findIndex(p => p.id === id); if (i >= 0) return String(i); }
+  return state.settings.hidden.length ? 'custom' : 'all';
+}
+// 以前の設定からの移行：セットに id を付け、今の表示に合うセットを選んでいることにする
+function migratePresets(){
+  const pr = state.settings.presets || [];
+  pr.forEach(p => { if (!p.id) p.id = newPresetId(); });
+  if (state.settings.activeSet === undefined){
+    const h = JSON.stringify([...state.settings.hidden].sort());
+    const p = state.settings.hidden.length ? pr.find(p => JSON.stringify([...(p.hidden || [])].sort()) === h) : null;
+    state.settings.activeSet = p ? p.id : null;
+  }
 }
 function renderPresetSel(){
   const box = document.getElementById('presetChips'), act = activePreset(), pr = state.settings.presets || [];
@@ -868,6 +1085,7 @@ function applyPreset(v){
   if (v === 'custom') return;
   syncOpacity(); // 切り替える前に、今のセットの透明度を保存
   const pr = v === 'all' ? null : state.settings.presets[+v];
+  state.settings.activeSet = pr ? pr.id : null;
   state.settings.hidden = pr ? (pr.hidden || []).slice() : [];
   const op = pr ? pr.opacity : state.settings.opacityAll;
   if (op) state.settings.opacity = cloneO(op);
@@ -928,6 +1146,8 @@ function renderSide(){
   // カレンダーの表示セット
   renderPresetBar(); renderPresetList(); renderUiList();
   document.getElementById('optDoneAt').checked = state.settings.showDoneAt !== false;
+  document.getElementById('optRk').value = state.settings.rokuyo || 'all';
+  document.getElementById('optDedup').checked = state.settings.dedup !== false;
   { const a = activePreset(); document.getElementById('curSetName').textContent = a === 'all' ? 'すべて表示' : a === 'custom' ? 'カスタム' : state.settings.presets[+a].name; }
   document.getElementById('optTheme').value = state.settings.theme || 'auto';
   document.getElementById('optWS').value = String(weekStartDay());
@@ -1002,7 +1222,57 @@ const fmtDt = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getM
 const doneText = key => state.done.has(key) ? (state.doneAt[key] ? `✓ ${fmtDt(state.doneAt[key])} にチェック` : '✓ チェック済み') : '';
 const ATT_MARK = { accepted:'○', declined:'×', tentative:'△', needsAction:'？' };
 const attEmails = ev => (ev.attendees || []).filter(a => !a.resource).map(a => a.email);
+/* ---- 繰り返しのルール（RRULE） ---- */
+const BYDAY = ['SU','MO','TU','WE','TH','FR','SA'];
+function repeatOptions(d){
+  const w = BYDAY[d.getDay()], dw = DOW[d.getDay()], n = Math.ceil(d.getDate() / 7);
+  const o = [['none', '', '繰り返さない'], ['daily', 'FREQ=DAILY', '毎日'], ['weekday', 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', '平日（月〜金）'],
+    ['weekly', `FREQ=WEEKLY;BYDAY=${w}`, `毎週 ${dw}曜日`], ['biweekly', `FREQ=WEEKLY;INTERVAL=2;BYDAY=${w}`, `隔週 ${dw}曜日`],
+    ['monthday', `FREQ=MONTHLY;BYMONTHDAY=${d.getDate()}`, `毎月 ${d.getDate()}日`]];
+  if (n <= 4) o.push(['monthnth', `FREQ=MONTHLY;BYDAY=${n}${w}`, `毎月 第${n}${dw}曜日`]);
+  if (addDays(d, 7).getMonth() !== d.getMonth()) o.push(['monthlast', `FREQ=MONTHLY;BYDAY=-1${w}`, `毎月 最終${dw}曜日`]);
+  o.push(['yearly', `FREQ=YEARLY;BYMONTH=${d.getMonth()+1};BYMONTHDAY=${d.getDate()}`, `毎年 ${d.getMonth()+1}月${d.getDate()}日`]);
+  return o;
+}
+// 比べるための正規化（省略された曜日・日付を補い、順番をそろえる）
+function canonRule(rule, d){
+  const m = {};
+  String(rule || '').split(';').filter(Boolean).forEach(p => { const [k, v] = p.split('='); m[k.toUpperCase()] = v; });
+  delete m.WKST; if (m.INTERVAL === '1') delete m.INTERVAL;
+  if (m.FREQ === 'WEEKLY' && !m.BYDAY) m.BYDAY = BYDAY[d.getDay()];
+  if (m.FREQ === 'MONTHLY' && !m.BYDAY && !m.BYMONTHDAY) m.BYMONTHDAY = String(d.getDate());
+  if (m.FREQ === 'YEARLY' && !m.BYMONTH){ m.BYMONTH = String(d.getMonth()+1); if (!m.BYMONTHDAY && !m.BYDAY) m.BYMONTHDAY = String(d.getDate()); }
+  return Object.keys(m).sort().map(k => `${k}=${m[k]}`).join(';');
+}
+// ルールを「基本」と「終わり（UNTIL / COUNT）」に分ける
+function splitRule(rule){
+  let until = '', count = 0;
+  const base = String(rule || '').split(';').filter(p => {
+    const [k, v] = p.split('=');
+    if (/^UNTIL$/i.test(k)){
+      const y = +v.slice(0,4), mo = +v.slice(4,6) - 1, da = +v.slice(6,8);
+      until = /T\d{6}Z$/i.test(v) ? ymd(new Date(Date.UTC(y, mo, da, +v.slice(9,11), +v.slice(11,13)))) : ymd(new Date(y, mo, da));
+      return false;
+    }
+    if (/^COUNT$/i.test(k)){ count = +v; return false; }
+    return !!p;
+  }).join(';');
+  return { base, until, count };
+}
+function buildRule(base, end, until, count, allDay){
+  if (!base) return '';
+  if (end === 'until' && until){
+    const d = parseYmd(until);
+    if (allDay) return `${base};UNTIL=${until.replace(/-/g, '')}`;
+    const e = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59);
+    return `${base};UNTIL=${e.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`;
+  }
+  if (end === 'count' && count > 0) return `${base};COUNT=${Math.min(999, Math.round(count))}`;
+  return base;
+}
+
 function openEditor(ev){
+  if (isTmp(ev)){ setStatus('保存中です。少し待ってから開いてください'); return; }
   const isNew = !ev.id;
   const cal = calById(ev.calendarId);
   const ro = !isNew && cal && !canWrite(cal);
@@ -1012,13 +1282,19 @@ function openEditor(ev){
   const endDisp = ev.allDay ? addDays(e,-1) : e;
   const dis = ro ? 'disabled' : '';
   const rem = { useDefault: ev.reminders ? ev.reminders.useDefault : true, minutes: ev.reminders ? ev.reminders.minutes.slice() : [] };
+  const series = !!ev.recurring && !!ev.recurringEventId;
+  // 繰り返し：新しい予定・1回だけの予定は選べる。繰り返し予定はルールを読み込んで表示する
+  const showRep = !ro && (isNew || !ev.recurring || series);
+  const rep = { kind: 'none', custom: null, end: 'never', until: '', count: 10, orig: '', loading: series, dirty: false };
+  const dups = (state.dups.get(keyOf(ev)) || []).map(id => (calById(id) || {}).name).filter(Boolean);
 
   const m = document.getElementById('modal');
   m.innerHTML = `
     <h2>${!isNew && canCheck(ev) ? `<span class="ck ${isDone(ev)?'on':''}" data-ck="${esc(keyOf(ev))}" style="color:${colorFor(ev)};width:16px;height:16px"></span>` : ''}
       ${isNew ? '新しい予定' : (ro ? '予定（閲覧のみ）' : '予定を編集')}</h2>
     <div class="hint" id="doneInfo" style="margin:-6px 0 8px">${esc(isNew ? '' : doneText(keyOf(ev)))}</div>
-    ${ev.recurring ? '<div class="note">繰り返し予定です。変更・削除はこの回だけに反映されます。</div>' : ''}
+    ${ev.recurring ? `<div class="note">繰り返し予定です。${ro ? '' : '保存・削除のときに、この回だけか、これ以降・すべてかを選べます。'}</div>` : ''}
+    ${dups.length ? `<div class="note">次のカレンダーにも入っています：${esc(dups.join('、'))}</div>` : ''}
     <div class="f"><label>タイトル</label><input type="text" id="fTitle" value="${esc(ev.title||'')}" ${dis}></div>
     <div class="f"><label>カレンダー</label>
       <select id="fCal" ${dis}>
@@ -1033,7 +1309,9 @@ function openEditor(ev){
       <div class="f"><label>終了日</label><input type="date" id="fED" value="${ymd(endDisp)}" ${dis}></div>
       <div class="f tm"><label>終了時刻</label><input type="time" id="fET" value="${hm(e)}" step="300" ${dis}></div>
     </div>
-    ${isNew ? `<div class="f"><label>繰り返し</label><select id="fRep">${REPEATS.map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>` : ''}
+    ${showRep ? `<div class="f" id="fRepBox"><label>繰り返し</label><select id="fRep"></select>
+      <div class="row2" id="fEndRow" style="margin-top:6px"><select id="fEnd"><option value="never">終了日なし</option><option value="until">終了日を指定</option><option value="count">回数を指定</option></select>
+        <input type="date" id="fUntil"><input type="number" id="fCount" min="1" max="999"></div></div>` : ''}
     <div class="f"><label>通知</label>
       ${ro ? `<div class="hint">${rem.useDefault ? 'カレンダーの既定' : (rem.minutes.length ? rem.minutes.map(x=>labelMin(x,ev.allDay)).join('、') : 'なし')}</div>` : `
       <label class="opt" style="padding:0 0 5px"><input type="checkbox" id="fRemDef" ${rem.useDefault?'checked':''}> カレンダーの既定の通知<span class="hint" id="fRemDefHint"></span></label>
@@ -1085,6 +1363,47 @@ function openEditor(ev){
     $('fCal').onchange = drawRem;
   }
 
+  // 繰り返しUI
+  const repOpts = () => {
+    let o = repeatOptions(parseYmd(fSD.value || ymd(s)));
+    if (ev.recurring) o = o.filter(x => x[0] !== 'none'); // 繰り返しをやめるときは「これ以降を削除」を使う
+    if (rep.custom) o.push(['custom', rep.custom, 'その他のルール（今のまま）']);
+    return o;
+  };
+  const drawRep = () => {
+    if (!showRep) return;
+    const sel = $('fRep');
+    if (rep.loading){ sel.innerHTML = '<option>読み込み中…</option>'; sel.disabled = true; $('fEndRow').style.display = 'none'; return; }
+    const o = repOpts();
+    if (!o.some(x => x[0] === rep.kind)) rep.kind = rep.kind === 'monthnth' || rep.kind === 'monthlast' ? 'monthday' : o[0][0];
+    sel.disabled = false;
+    sel.innerHTML = o.map(([k,, l]) => `<option value="${k}" ${k === rep.kind ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    $('fEndRow').style.display = rep.kind === 'none' ? 'none' : 'flex';
+    $('fEnd').value = rep.end;
+    $('fUntil').style.display = rep.end === 'until' ? '' : 'none'; $('fUntil').value = rep.until;
+    $('fCount').style.display = rep.end === 'count' ? '' : 'none'; $('fCount').value = rep.count;
+  };
+  const curRule = () => {
+    if (!showRep || rep.loading) return '';
+    const o = repOpts().find(x => x[0] === rep.kind);
+    return o && o[1] ? buildRule(o[1], rep.end, rep.until, rep.count, $('fAllDay').checked) : '';
+  };
+  if (showRep){
+    const dirty = f => () => { f(); rep.dirty = true; drawRep(); };
+    $('fRep').onchange = dirty(() => { rep.kind = $('fRep').value; });
+    $('fEnd').onchange = dirty(() => { rep.end = $('fEnd').value; if (rep.end === 'until' && !rep.until) rep.until = ymd(addDays(parseYmd(fSD.value), 90)); });
+    $('fUntil').onchange = dirty(() => { rep.until = $('fUntil').value; });
+    $('fCount').onchange = dirty(() => { rep.count = +$('fCount').value || 1; });
+    if (series){
+      call('getRecurrence', ev.calendarId, ev.recurringEventId).then(r => {
+        const { base, until, count } = splitRule(r.rrule);
+        const hit = repeatOptions(s).find(x => x[1] && canonRule(x[1], s) === canonRule(base, s));
+        Object.assign(rep, { kind: hit ? hit[0] : 'custom', custom: hit ? null : base, end: until ? 'until' : (count ? 'count' : 'never'), until, count: count || 10, orig: r.rrule, loading: false });
+        if ($('fRep')) drawRep();
+      }).catch(() => { rep.loading = false; const b = $('fRepBox'); if (b) b.remove(); });
+    }
+  }
+
   const syncAllDay = () => {
     m.querySelectorAll('.tm').forEach(x => x.style.visibility = $('fAllDay').checked ? 'hidden' : 'visible');
     // 終日⇔時間指定を切り替えたら通知の単位も合わせる
@@ -1094,7 +1413,7 @@ function openEditor(ev){
   };
   $('fAllDay').onchange = syncAllDay;
   m.querySelectorAll('.tm').forEach(x => x.style.visibility = ev.allDay ? 'hidden' : 'visible');
-  drawRem();
+  drawRem(); drawRep();
 
   // 開始を動かしたら終了も同じだけずらす
   const keep = { dur: e - s };
@@ -1106,7 +1425,9 @@ function openEditor(ev){
     const ns = new Date(`${fSD.value}T${fST.value}`), ne = new Date(ns.getTime() + keep.dur);
     fED.value = ymd(ne); fET.value = hm(ne);
   };
-  fSD.onchange = shiftEnd; fST.onchange = shiftEnd;
+  // 開始日を変えると、繰り返しの曜日・日付も変わる
+  fSD.onchange = () => { shiftEnd(); if (showRep && !rep.loading && rep.kind !== 'none' && rep.kind !== 'custom' && fSD.value !== ymd(s)) rep.dirty = true; drawRep(); };
+  fST.onchange = shiftEnd;
   const updDur = () => { keep.dur = $('fAllDay').checked
     ? (parseYmd(fED.value) - parseYmd(fSD.value)) + 864e5
     : new Date(`${fED.value}T${fET.value}`) - new Date(`${fSD.value}T${fST.value}`); };
@@ -1115,16 +1436,25 @@ function openEditor(ev){
   drawLinks();
   let ltm; $('fDesc').addEventListener('input', () => { clearTimeout(ltm); ltm = setTimeout(drawLinks, 700); });
   $('fCancel').onclick = closeEditor;
-  if (!ro) $('fSave').onclick = () => saveEditor(ev, isNew, rem);
+  if (!ro) $('fSave').onclick = () => {
+    if (rep.loading){ setStatus('繰り返しのルールを読み込み中です'); return; }
+    const rule = curRule();
+    const changed = rep.dirty && canonRule(rule, parseYmd(fSD.value)) !== canonRule(rep.orig, parseYmd(fSD.value));
+    saveEditor(ev, isNew, rem, { rule, changed });
+  };
   if (!isNew) $('fDup').onclick = () => {
-    const copy = Object.assign({}, ev, { id:null, recurring:false, htmlLink:'', meet:'', calendarId: canWrite(cal) ? ev.calendarId : defaultCal().id });
+    const copy = Object.assign({}, ev, { id:null, recurring:false, recurringEventId:'', origStart:'', iCalUID:'', htmlLink:'', meet:'', calendarId: canWrite(cal) ? ev.calendarId : defaultCal().id });
     openEditor(copy);
   };
   if (!isNew && !ro) $('fDel').onclick = async () => {
-    if (!confirm('この予定を削除しますか？')) return;
-    setStatus('削除中…'); closeEditor();
-    try{ await call('deleteEvent', ev.calendarId, ev.id); await load(); }
-    catch(err){ alert('削除できませんでした：' + (err.message||err)); setStatus(''); }
+    let opts = {};
+    if (series){
+      const scope = await uiChoose(`「${ev.title}」を削除します`, [['this','この予定のみ'],['following','これ以降のすべての予定'],['all','すべての予定']]);
+      if (!scope) return;
+      opts = { scope, recurringEventId: ev.recurringEventId, origStart: ev.origStart };
+    } else if (!(await uiConfirm(`「${ev.title}」を削除しますか？`, '削除', true))) return;
+    closeEditor();
+    scheduleDelete(ev, opts);
   };
   $('modalBg').style.display = 'flex';
   state.modalOpen = true;
@@ -1132,7 +1462,55 @@ function openEditor(ev){
 }
 function closeEditor(){ document.getElementById('modalBg').style.display = 'none'; document.getElementById('setBg').style.display = 'none'; state.modalOpen = false; }
 
-async function saveEditor(orig, isNew, rem){
+/* ---- 削除（数秒間は「元に戻す」ができる。送る前に画面を閉じたら、その時点で送る） ---- */
+function scheduleDelete(ev, opts){
+  const scope = opts.scope || 'this', sid = ev.recurringEventId, os = new Date(ev.origStart || ev.start);
+  const match = x => scope === 'this' ? keyOf(x) === keyOf(ev)
+    : (x.calendarId === ev.calendarId && x.recurringEventId === sid && (scope === 'all' || new Date(x.origStart || x.start) >= os));
+  const p = { match, started: false, timer: 0 };
+  p.run = async keepalive => {
+    if (p.started) return;
+    p.started = true; clearTimeout(p.timer);
+    const drop = () => { const i = pendingDel.indexOf(p); if (i >= 0) pendingDel.splice(i, 1); };
+    try{
+      if (keepalive && !IS_DEMO) await apiCall('deleteEvent', [ev.calendarId, ev.id, opts], true);
+      else await call('deleteEvent', ev.calendarId, ev.id, opts);
+      state.events = state.events.filter(x => !match(x)); drop();
+      if (!keepalive) load({quiet:true});
+    }catch(err){ drop(); render(); if (!err.auth) uiAlert('削除できませんでした：' + (err.message || err)); }
+  };
+  pendingDel.push(p); render();
+  p.timer = setTimeout(() => p.run(), 5000);
+  const label = scope === 'all' ? '（すべての回）' : scope === 'following' ? '（これ以降）' : '';
+  toast(`「${ev.title}」を削除しました${label}`, () => {
+    if (p.started) return;
+    clearTimeout(p.timer); pendingDel.splice(pendingDel.indexOf(p), 1); render();
+  }, 5000);
+}
+const flushDeletes = () => pendingDel.slice().forEach(p => p.run(true));
+window.addEventListener('pagehide', flushDeletes);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDeletes(); });
+
+/* ---- 移動（ドラッグ）。保存後に「元に戻す」ができる ---- */
+async function moveEvent(ev, s, en){
+  const prev = { start: ev.start, end: ev.end };
+  const fmt = d => ev.allDay ? ymd(d) : toISO(d);
+  const upd = Object.assign({}, ev, { originalCalendarId: ev.calendarId, start: fmt(s), end: fmt(en), reminders: undefined, scope: 'this' });
+  Object.assign(ev, { start: upd.start, end: upd.end }); // 先に画面へ反映
+  render(); setStatus('保存中…');
+  try{
+    await call('updateEvent', upd);
+    setStatus('');
+    toast('移動しました', async () => {
+      Object.assign(ev, prev); render();
+      try{ await call('updateEvent', Object.assign({}, upd, prev)); }catch(err){ uiAlert('元に戻せませんでした：' + (err.message || err)); }
+      load({quiet:true});
+    });
+    load({quiet:true});
+  }catch(err){ Object.assign(ev, prev); render(); setStatus(''); if (!err.auth) uiAlert('移動できませんでした：' + (err.message || err)); }
+}
+
+async function saveEditor(orig, isNew, rem, rr){
   const $ = id => document.getElementById(id);
   const allDay = $('fAllDay').checked;
   const sd = $('fSD').value, ed = $('fED').value, st = $('fST').value, et = $('fET').value;
@@ -1141,7 +1519,7 @@ async function saveEditor(orig, isNew, rem){
     start = sd; end = ymd(addDays(parseYmd(ed < sd ? sd : ed), 1)); // Googleは終了日を翌日で持つ
   } else {
     const s = new Date(`${sd}T${st}`), e = new Date(`${ed}T${et}`);
-    if (e <= s){ alert('終了は開始より後にしてください'); return; }
+    if (e <= s){ uiAlert('終了は開始より後にしてください'); return; }
     start = toISO(s); end = toISO(e);
   }
   const ev = {
@@ -1152,22 +1530,66 @@ async function saveEditor(orig, isNew, rem){
     location: $('fLoc').value,
     description: $('fDesc').value,
     reminders: { useDefault: rem.useDefault, minutes: [...new Set(rem.minutes)] },
-    rrule: isNew && $('fRep') ? $('fRep').value : '',
   };
   // 参加者・Meet は、変更したときだけ送る（変更しなければ元のまま）
   const emails = $('fAtt').value.split(/[,、;\s]+/).map(x => x.trim()).filter(Boolean);
   const origEmails = orig.id ? attEmails(orig) : [];
-  if (JSON.stringify(emails.map(x => x.toLowerCase()).sort()) !== JSON.stringify(origEmails.map(x => x.toLowerCase()).sort())){
-    if (emails.some(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))){ alert('参加者のメールアドレスの形式が正しくありません'); return; }
+  const attChanged = JSON.stringify(emails.map(x => x.toLowerCase()).sort()) !== JSON.stringify(origEmails.map(x => x.toLowerCase()).sort());
+  if (attChanged){
+    if (emails.some(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))){ uiAlert('参加者のメールアドレスの形式が正しくありません'); return; }
     ev.attendeeEmails = emails;
   }
   if ($('fMeet') && $('fMeet').checked) ev.addMeet = true;
   if ($('fNotify') && $('fNotify').checked) ev.notify = true;
-  closeEditor(); setStatus('保存中…');
+  if (isNew || !orig.recurring) ev.rrule = rr.rule || '';
+
+  // 繰り返し予定は、変更する範囲を選ぶ
+  let scope = 'this';
+  if (!isNew && orig.recurring && orig.recurringEventId){
+    const opts = [['following','これ以降のすべての予定'],['all','すべての予定']];
+    if (!rr.changed) opts.unshift(['this','この予定のみ']);
+    scope = await uiChoose(rr.changed ? '繰り返しのルールを変更します。どの予定に反映しますか？' : '繰り返し予定の変更', opts);
+    if (!scope) return;
+    if (scope === 'this' && ev.calendarId !== orig.calendarId){ uiAlert('この予定だけを別のカレンダーへ移すことはできません。「すべての予定」を選んでください'); return; }
+    Object.assign(ev, { scope, recurringEventId: orig.recurringEventId, origStart: orig.origStart });
+    if (scope !== 'this' && rr.changed) ev.rrule = rr.rule;
+  }
+  closeEditor();
+
+  if (isNew){
+    // 先に画面へ出しておく（サーバーの返事が来たら、読み込み直しで本物に置き換わる）
+    const tmp = Object.assign({}, ev, { id: 'tmp:' + Date.now(), recurring: false, htmlLink: '', meet: '', iCalUID: '',
+      attendees: (ev.attendeeEmails || []).map(m => ({ email: m, status: 'needsAction' })) });
+    state.events.push(tmp); render(); setStatus('保存中…');
+    try{
+      const id = await call('createEvent', ev);
+      toast('予定を作成しました', async () => {
+        try{ await call('deleteEvent', ev.calendarId, id); }catch(err){ uiAlert('元に戻せませんでした：' + (err.message || err)); }
+        load({quiet:true});
+      });
+      await load({quiet:true});
+    }catch(err){ state.events = state.events.filter(x => x !== tmp); render(); setStatus(''); if (!err.auth) uiAlert('保存できませんでした：' + (err.message||err)); }
+    return;
+  }
+
+  const simple = scope === 'this' && !ev.rrule;
+  const prev = JSON.parse(JSON.stringify(orig));
+  const live = state.events.find(x => keyOf(x) === keyOf(orig));
+  if (simple && live){
+    Object.assign(live, { title: ev.title, location: ev.location, description: ev.description, allDay, start, end, calendarId: ev.calendarId, reminders: ev.reminders });
+    render();
+  }
+  setStatus('保存中…');
   try{
-    await call(isNew ? 'createEvent' : 'updateEvent', ev);
-    await load();
-  }catch(err){ alert('保存できませんでした：' + (err.message||err)); setStatus(''); }
+    const newId = await call('updateEvent', ev);
+    if (simple) toast('保存しました', async () => {
+      const back = Object.assign({}, prev, { id: newId, originalCalendarId: ev.calendarId, scope: 'this' });
+      if (attChanged) back.attendeeEmails = origEmails;
+      try{ await call('updateEvent', back); }catch(err){ uiAlert('元に戻せませんでした：' + (err.message || err)); }
+      load({quiet:true});
+    });
+    await load({quiet:true});
+  }catch(err){ if (live) Object.assign(live, prev); render(); setStatus(''); if (!err.auth) uiAlert('保存できませんでした：' + (err.message||err)); }
 }
 
 function defaultCal(){
@@ -1182,7 +1604,7 @@ function newReminders(allDay){
 }
 function newEventAt(date, minutes, allDay){
   const def = defaultCal();
-  if (!def){ alert('書き込みできるカレンダーがありません'); return; }
+  if (!def){ uiAlert('書き込みできるカレンダーがありません'); return; }
   if (allDay){
     openEditor({ calendarId:def.id, title:'', allDay:true, start:ymd(date), end:ymd(addDays(date,1)), reminders:newReminders(true) });
     return;
@@ -1271,12 +1693,14 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest('.ev[data-drag]');
   if (!el || e.target.closest('[data-ck]')) return;
   const ev = state.events.find(x => keyOf(x) === el.dataset.ev);
-  if (!ev) return;
+  if (!ev || isTmp(ev)) return;
   const col = el.closest('.col');
+  // 列ごとの位置（スマホで「タップした日を広げる」ときは列の幅が日によって違うため、幅ではなく位置で判断する）
+  const cols = [...document.querySelectorAll('#wkBody .col')].map(c => c.getBoundingClientRect());
   const r = el.getBoundingClientRect();
   const resize = e.target.classList.contains('rs') || (touch && r.bottom - e.clientY < 14);
-  drag = { el, ev, x0:e.clientX, y0:e.clientY, mode: resize ? 'resize' : 'move',
-           colW: col.offsetWidth, h0: el.offsetHeight, moved:false, dMin:0, dDay:0, touch, pending: touch, lx:e.clientX, ly:e.clientY };
+  drag = { el, ev, x0:e.clientX, y0:e.clientY, mode: resize ? 'resize' : 'move', cols, src: [...col.parentNode.querySelectorAll('.col')].indexOf(col),
+           h0: el.offsetHeight, moved:false, dMin:0, dDay:0, touch, pending: touch, lx:e.clientX, ly:e.clientY };
   if (touch){
     // 長押しで移動モードに入る（それまでは通常のスクロール）
     drag.timer = setTimeout(() => {
@@ -1286,6 +1710,12 @@ document.addEventListener('pointerdown', e => {
     }, 450);
   }
 });
+// 指・マウスがある列の番号
+function colIndexAt(cols, x){
+  if (x < cols[0].left) return 0;
+  const i = cols.findIndex(c => x >= c.left && x < c.right);
+  return i < 0 ? cols.length - 1 : i;
+}
 document.addEventListener('pointermove', e => {
   if (!drag) return;
   drag.lx = e.clientX; drag.ly = e.clientY;
@@ -1299,8 +1729,9 @@ document.addEventListener('pointermove', e => {
   const hp = hourPx();
   drag.dMin = Math.round((dy / hp * 60) / 15) * 15;
   if (drag.mode === 'move'){
-    drag.dDay = state.view === 'day' ? 0 : Math.round(dx / drag.colW);
-    drag.el.style.transform = `translate(${drag.dDay*drag.colW}px, ${drag.dMin/60*hp}px)`;
+    const to = state.view === 'day' ? drag.src : colIndexAt(drag.cols, e.clientX);
+    drag.dDay = to - drag.src;
+    drag.el.style.transform = `translate(${drag.cols[to].left - drag.cols[drag.src].left}px, ${drag.dMin/60*hp}px)`;
     const ns = addDays(addMin(evStart(drag.ev), drag.dMin), drag.dDay);
     drag.el.querySelector('.t').textContent = `${hm(ns)}–${hm(addMin(ns, (evEnd(drag.ev)-evStart(drag.ev))/6e4))}`;
   } else {
@@ -1311,29 +1742,91 @@ document.addEventListener('pointermove', e => {
   }
 });
 // 長押しで移動モードになったあとは、指の動きで画面がスクロールしないようにする
-document.addEventListener('touchmove', e => { if ((drag && drag.touch && !drag.pending) || (mk && mk.touch && mk.active)) e.preventDefault(); }, { passive:false });
-document.addEventListener('contextmenu', e => { if (drag && drag.touch) e.preventDefault(); });
+document.addEventListener('touchmove', e => {
+  if ((drag && drag.touch && !drag.pending) || (mk && mk.touch && mk.active) || (md && md.touch && !md.pending)) e.preventDefault();
+}, { passive:false });
+document.addEventListener('contextmenu', e => { if ((drag && drag.touch) || (md && md.touch)) e.preventDefault(); });
 document.addEventListener('pointercancel', () => {
   if (!drag) return;
   clearTimeout(drag.timer);
   const was = drag.moved; drag = null; if (was) render();
 });
-document.addEventListener('pointerup', async () => {
+document.addEventListener('pointerup', () => {
   if (!drag) return;
   const d = drag; drag = null; clearTimeout(d.timer);
   if (d.pending){ return; }
   if (!d.moved || (d.dMin === 0 && d.dDay === 0)) { if (d.moved) { justDragged = true; render(); } else d.el.classList.remove('lp'); return; }
   justDragged = true;
-  const ev = d.ev;
-  let s = evStart(ev), en = evEnd(ev);
+  let s = evStart(d.ev), en = evEnd(d.ev);
   if (d.mode === 'move'){ s = addDays(addMin(s, d.dMin), d.dDay); en = addDays(addMin(en, d.dMin), d.dDay); }
   else en = addMin(en, d.dMin);
-  const upd = Object.assign({}, ev, { originalCalendarId: ev.calendarId, start: toISO(s), end: toISO(en), reminders: undefined });
-  Object.assign(ev, { start: upd.start, end: upd.end }); // 先に画面へ反映
-  render(); setStatus('保存中…');
-  try{ await call('updateEvent', upd); await load({quiet:true}); }
-  catch(err){ alert('移動できませんでした：' + (err.message||err)); load(); }
+  moveEvent(d.ev, s, en);
 });
+
+/* ========== 月表示：予定をドラッグして別の日へ移動（マウス／タッチは長押し） ========== */
+let md = null;
+// 座標にある日のマス（帯の下に隠れているマスも探す）
+function moCellAt(x, y){
+  const el = document.elementsFromPoint(x, y).find(n => n.classList && n.classList.contains('mc'));
+  return el || null;
+}
+document.addEventListener('pointerdown', e => {
+  if (state.view !== 'month' || state.modalOpen) return;
+  const touch = e.pointerType !== 'mouse';
+  if (!touch && e.button !== 0) return;
+  const el = e.target.closest('#moScroll [data-ev]');
+  if (!el || e.target.closest('[data-ck]')) return;
+  const ev = state.events.find(x => keyOf(x) === el.dataset.ev);
+  if (!ev || isTmp(ev) || !canWrite(calById(ev.calendarId))) return;
+  const cell = moCellAt(e.clientX, e.clientY);
+  if (!cell) return;
+  md = { el, ev, src: cell.dataset.cell, x0: e.clientX, y0: e.clientY, touch, pending: touch, active: false, target: null, ghost: null };
+  if (touch) md.timer = setTimeout(() => {
+    if (!md || !md.pending) return;
+    md.pending = false; noSwipe = true; mdStart(md.x0, md.y0); if (navigator.vibrate) navigator.vibrate(15);
+  }, 450);
+});
+function mdStart(x, y){
+  md.active = true;
+  md.ghost = md.el.cloneNode(true);
+  md.ghost.classList.add('mdrag'); md.ghost.classList.remove('mbar');
+  md.ghost.style.cssText += `;position:fixed;left:${x + 8}px;top:${y - 10}px;width:auto;height:21px`;
+  document.body.appendChild(md.ghost);
+  md.el.style.opacity = '.35';
+  mdOver(x, y);
+}
+function mdOver(x, y){
+  const cell = moCellAt(x, y);
+  if (md.target && md.target !== cell) md.target.classList.remove('drop');
+  md.target = cell; if (cell) cell.classList.add('drop');
+  md.ghost.style.left = (x + 8) + 'px'; md.ghost.style.top = (y - 10) + 'px';
+}
+function mdEnd(){
+  if (!md) return;
+  clearTimeout(md.timer);
+  if (md.ghost) md.ghost.remove();
+  if (md.target) md.target.classList.remove('drop');
+  if (md.el) md.el.style.opacity = '';
+  md = null;
+}
+document.addEventListener('pointermove', e => {
+  if (!md) return;
+  if (md.pending){ if (Math.abs(e.clientX - md.x0) > 8 || Math.abs(e.clientY - md.y0) > 8) mdEnd(); return; }
+  if (!md.active){ if (Math.abs(e.clientX - md.x0) > 5 || Math.abs(e.clientY - md.y0) > 5) mdStart(e.clientX, e.clientY); else return; }
+  mdOver(e.clientX, e.clientY);
+});
+document.addEventListener('pointerup', () => {
+  if (!md) return;
+  const m = md, to = m.target && m.target.dataset.cell;
+  const was = m.active;
+  mdEnd();
+  if (!was) return;
+  justDragged = true; setTimeout(() => { justDragged = false; }, 120);
+  if (!to || to === m.src) return;
+  const days = Math.round((parseYmd(to) - parseYmd(m.src)) / 864e5);
+  moveEvent(m.ev, addDays(evStart(m.ev), days), addDays(evEnd(m.ev), days));
+});
+document.addEventListener('pointercancel', mdEnd);
 
 /* ========== 空きをドラッグして、時間帯を指定して予定を追加 ========== */
 let mk = null;
@@ -1375,7 +1868,7 @@ document.addEventListener('pointerup', () => {
   if (!m.active || m.s == null) return;
   justDragged = true; setTimeout(() => { justDragged = false; }, 120);
   const def = defaultCal();
-  if (!def){ alert('書き込みできるカレンダーがありません'); return; }
+  if (!def){ uiAlert('書き込みできるカレンダーがありません'); return; }
   const day = parseYmd(m.col.dataset.day);
   const st = new Date(day); st.setHours(0, m.s, 0, 0);
   const en = new Date(day); en.setHours(0, m.e, 0, 0);
@@ -1388,7 +1881,7 @@ document.addEventListener('click', e => {
   if (justDragged){ justDragged = false; return; }
   const ck = e.target.closest('[data-ck]');
   if (ck){ e.stopPropagation(); toggleDone(ck.dataset.ck); return; }
-  if (e.target.closest('#modal') || e.target.closest('#setBg')) return;
+  if (e.target.closest('#modal') || e.target.closest('#setBg') || e.target.closest('#dlgBg') || e.target.closest('#miniBg') || e.target.closest('#toast')) return;
   const evEl = e.target.closest('[data-ev]');
   if (evEl){
     const ev = state.events.find(x => keyOf(x) === evEl.dataset.ev);
@@ -1492,6 +1985,8 @@ bothOn('change', e => {
   if (t.id === 'optFrameOn'){ state.settings.frameOn = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optTheme'){ state.settings.theme = t.value; render(); saveSettingsSoon(); }
   if (t.id === 'optDoneAt'){ state.settings.showDoneAt = t.checked; render(); saveSettingsSoon(); }
+  if (t.id === 'optRk'){ state.settings.rokuyo = t.value; render(); saveSettingsSoon(); }
+  if (t.id === 'optDedup'){ state.settings.dedup = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optWN'){ state.settings.weekNum = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optWS'){ state.settings.weekStart = +t.value; state.focusDay = null; moRange = null; renderDays.key = null; saveSettingsSoon(); load(); }
   if (t.id === 'optNewRem'){ state.settings.newReminder = t.value; saveSettingsSoon(); }
@@ -1499,8 +1994,8 @@ bothOn('change', e => {
 bothOn('click', async e => {
   const ad = e.target.dataset.acctdel;
   if (ad !== undefined){
-    if (!confirm(`${ad} の連携を解除しますか？（Googleカレンダー側の予定は消えません）`)) return;
-    try{ await call('removeAccount', ad); await reloadCalendars(); }catch(err){ alert('解除できませんでした：' + (err.message||err)); }
+    if (!await uiConfirm(`${ad} の連携を解除しますか？（Googleカレンダー側の予定は消えません）`, '解除', true)) return;
+    try{ await call('removeAccount', ad); await reloadCalendars(); }catch(err){ uiAlert('解除できませんでした：' + (err.message||err)); }
     return;
   }
   if (e.target.id === 'uiReset'){
@@ -1528,20 +2023,26 @@ bothOn('click', async e => {
   }
   const pd = e.target.dataset.predel;
   if (pd !== undefined){
-    if (!confirm('このセットを削除しますか？')) return;
+    const p = state.settings.presets[+pd];
+    if (!p || !(await uiConfirm(`セット「${p.name}」を削除しますか？`, '削除', true))) return;
+    if (state.settings.activeSet === p.id) state.settings.activeSet = null;
     state.settings.presets.splice(+pd, 1); renderSide(); saveSettingsSoon(); return;
   }
   if (e.target.dataset.presave){
-    const name = (prompt('セットの名前（例：仕事、プライベート）') || '').trim();
+    const name = ((await uiPrompt('セットの名前（例：仕事、プライベート）')) || '').trim();
     if (!name) return;
-    state.settings.presets = (state.settings.presets || []).filter(p => p.name !== name).concat([{ name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), frames: cloneO(state.settings.frames), cfg: SET_KEYS.reduce((o,k) => (o[k] = state.settings[k], o), {}), color: PALETTE[(state.settings.presets || []).length % PALETTE.length] }]);
+    const old = (state.settings.presets || []).find(p => p.name === name);
+    const p = { id: old ? old.id : newPresetId(), name, hidden: state.settings.hidden.slice(), opacity: cloneO(state.settings.opacity), frames: cloneO(state.settings.frames), cfg: SET_KEYS.reduce((o,k) => (o[k] = state.settings[k], o), {}), color: old ? old.color : PALETTE[(state.settings.presets || []).length % PALETTE.length] };
+    state.settings.presets = (state.settings.presets || []).map(x => x === old ? p : x);
+    if (!old) state.settings.presets.push(p);
+    state.settings.activeSet = p.id;
     renderSide(); saveSettingsSoon(); return;
   }
   const d = e.target.dataset.rd;
   if (d !== undefined){ state.settings.rules.splice(+d,1); renderSide(); render(); saveSettingsSoon(); }
 });
 document.getElementById('logoutBtn').onclick = async () => {
-  if (!confirm('ログアウトしますか？')) return;
+  if (!await uiConfirm('ログアウトしますか？', 'ログアウト')) return;
   try{ await call('logout'); }catch(e){}
   setToken('');
   try{ localStorage.removeItem('cal.boot.v1'); localStorage.removeItem('cal.events.v1'); }catch(e){}
@@ -1555,12 +2056,12 @@ async function reloadCalendars(){
   renderSide(); await load();
 }
 document.getElementById('addAcct').onclick = async () => {
-  if (!state.info.oauthReady){ alert('連携の準備が未完了です。サイドバーの案内を確認してください。'); return; }
+  if (!state.info.oauthReady){ uiAlert('連携の準備が未完了です。サイドバーの案内を確認してください。'); return; }
   try{
     const url = await call('getAuthUrl');
     awaitingAuth = true;
     window.open(url, '_blank');
-  }catch(err){ alert('開始できませんでした：' + (err.message||err)); }
+  }catch(err){ uiAlert('開始できませんでした：' + (err.message||err)); }
 };
 document.getElementById('addRule').onclick = () => {
   state.settings.rules.push({ keyword:'', color: PALETTE[state.settings.rules.length % PALETTE.length] });
@@ -1568,6 +2069,58 @@ document.getElementById('addRule').onclick = () => {
   const inputs = document.querySelectorAll('[data-rk]'); inputs[inputs.length-1]?.focus();
 };
 document.getElementById('searchBtn').onclick = openSearch;
+
+/* ---- ミニカレンダー（日付へ移動） ---- */
+const mini = { cur: null, mode: 'd' }; // mode：d＝日を選ぶ／m＝月を選ぶ
+const miniOpen = () => document.getElementById('miniBg').style.display === 'block';
+function openMini(){
+  mini.cur = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), 1); mini.mode = 'd';
+  const bg = document.getElementById('miniBg'), box = document.getElementById('mini');
+  bg.style.display = 'block';
+  renderMini();
+  // ボタンの下に出す（はみ出すときは画面内に収める）
+  const r = document.getElementById('miniBtn').getBoundingClientRect(), w = box.offsetWidth;
+  box.style.top = (r.bottom + 6) + 'px';
+  box.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + 'px';
+}
+function closeMini(){ document.getElementById('miniBg').style.display = 'none'; }
+function renderMini(){
+  const box = document.getElementById('mini'), c = mini.cur, today = new Date();
+  if (mini.mode === 'm'){
+    box.innerHTML = `<div class="mh"><button class="btn" data-mn="-12">‹</button><b data-mm="d">${c.getFullYear()}年</b><button class="btn" data-mn="12">›</button></div>
+      <div class="yg">${[...Array(12)].map((_, i) => `<button class="btn ${i === c.getMonth() ? 'primary' : ''}" data-mmon="${i}">${i+1}月</button>`).join('')}</div>`;
+    return;
+  }
+  const [rs, re] = range(), hol = holidays();
+  const has = new Set();
+  visibleEvents().forEach(e => { for (let d = startOfDay(evStart(e)); d < evEnd(e) || sameDay(d, evStart(e)); d = addDays(d, 1)){ has.add(ymd(d)); if (has.size > 2000) break; } });
+  const gs = startOfWeek(c);
+  let h = `<div class="mh"><button class="btn" data-mn="-1">‹</button><b data-mm="m" title="月・年を選ぶ">${c.getFullYear()}年${c.getMonth()+1}月</b><button class="btn" data-mn="1">›</button></div>
+    <div class="mg">${wkLabels().map(x => `<div class="w ${x===6?'sa':x===0?'su':''}">${DOW[x]}</div>`).join('')}`;
+  for (let i = 0; i < 42; i++){
+    const d = addDays(gs, i), k = ymd(d);
+    if (i === 35 && d.getMonth() !== c.getMonth()) break; // 5週で収まる月は6行目を出さない
+    const r = rkName(d), good = r === '大安' || r === '友引';
+    const cls = ['md', d.getMonth() !== c.getMonth() ? 'out' : '', sameDay(d, today) ? 'today' : '', d.getDay() === 0 ? 'su' : '', d.getDay() === 6 ? 'sa' : '',
+      hol.has(k) ? 'hol' : '', d >= rs && d < re ? 'inr' : '', has.has(k) ? 'has' : ''].join(' ');
+    h += `<button class="${cls}" data-mday="${k}" title="${esc([hol.get(k), r].filter(Boolean).join(' '))}">${d.getDate()}${good ? `<span class="r">${r}</span>` : ''}</button>`;
+  }
+  h += `</div><div class="mf"><button class="btn" data-mtoday="1">今日</button><button class="btn" data-mclose="1">閉じる</button></div>`;
+  box.innerHTML = h;
+}
+document.getElementById('miniBtn').onclick = () => miniOpen() ? closeMini() : openMini();
+document.getElementById('miniBg').addEventListener('click', e => {
+  if (e.target.id === 'miniBg' || e.target.closest('[data-mclose]')){ closeMini(); return; }
+  const t = e.target.closest('[data-mn],[data-mm],[data-mmon],[data-mday],[data-mtoday]');
+  if (!t) return;
+  if (t.dataset.mn){ mini.cur = new Date(mini.cur.getFullYear(), mini.cur.getMonth() + +t.dataset.mn, 1); renderMini(); return; }
+  if (t.dataset.mm){ mini.mode = t.dataset.mm; renderMini(); return; }
+  if (t.dataset.mmon !== undefined){ mini.cur = new Date(mini.cur.getFullYear(), +t.dataset.mmon, 1); mini.mode = 'd'; renderMini(); return; }
+  closeMini();
+  if (t.dataset.mtoday){ goToday(); return; }
+  state.cursor = parseYmd(t.dataset.mday); state.focusDay = t.dataset.mday; agendaDays = 30; moRange = null;
+  load();
+});
 
 /* ---- ツールバー ---- */
 function step(n){
@@ -1592,8 +2145,12 @@ const appEl = document.getElementById('app');
 function syncSeg(){ document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view)); }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 document.addEventListener('keydown', e => {
+  if (dlgOpen) return;
+  if (miniOpen()){ if (e.key === 'Escape') closeMini(); return; }
   if (state.modalOpen){ if (e.key === 'Escape') closeEditor(); return; }
   if (e.target.matches('input,textarea,select')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'g'){ e.preventDefault(); openMini(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'j') { e.preventDefault(); step(-1); }
   else if (e.key === 'ArrowRight' || e.key === 'k') { e.preventDefault(); step(1); }
   else if (e.key === 't') goToday();
@@ -1695,6 +2252,7 @@ async function init(){
     state.calendars = cals;
     state.info = info || state.info;
     if (settings) state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), settings);
+    migratePresets();
     state.view = state.settings.view || 'week';
     applyTheme(); applyUi(); applyWeekendVars();
     if (state.settings.hourPxMobile && isMobile()) document.documentElement.style.setProperty('--hour', state.settings.hourPxMobile + 'px');
@@ -1742,10 +2300,27 @@ var Demo = (function(){
     { id:id(), calendarId:'kento', title:'陶芸', allDay:false, start:at(5,10), end:at(5,13) },
     { id:id(), calendarId:'holiday#holiday', title:'祝日（例）', allDay:true, start:ymd(addDays(ws,4)), end:ymd(addDays(ws,5)) },
     { id:id(), calendarId:'yy', title:'YY096 提出', allDay:true, start:ymd(addDays(ws,11)), end:ymd(addDays(ws,12)) },
+    // 同じ予定が2つのカレンダーに入っている例（iCalUID が同じ）
+    { id:id(), calendarId:'kento', title:'家族で買い物', allDay:false, start:at(6,11), end:at(6,12,30), iCalUID:'demo-shared-1' },
+    { id:id(), calendarId:'both', title:'家族で買い物', allDay:false, start:at(6,11), end:at(6,12,30), iCalUID:'demo-shared-1' },
   ].map(e => Object.assign({ location:'', description:'', recurring:false, htmlLink:'', reminders:{useDefault:true, minutes:[]} }, e));
   let done = new Set(['kento|d3']); const doneAt = { 'kento|d3': new Date(Date.now() - 36e5).toISOString() };
   let settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), { rules:[{ keyword:'YY096', color:'#2f6db5' }] });
   const clone = o => JSON.parse(JSON.stringify(o));
+  const rules = {}; // 繰り返しの元の予定 id → RRULE
+  // デモでは繰り返しを数回分だけ展開する
+  function expand(base, rr, masterId, from){
+    const stepD = /DAILY/.test(rr) ? 1 : /INTERVAL=2/.test(rr) ? 14 : /WEEKLY/.test(rr) ? 7 : 28;
+    const n = /COUNT=(\d+)/.test(rr) ? Math.min(12, +RegExp.$1) : 8;
+    for (let i = from; i < n; i++){
+      const shift = s => s.length === 10 ? ymd(addDays(parseYmd(s), i*stepD)) : toISO(addDays(new Date(s), i*stepD));
+      events.push(Object.assign({}, base, { id: i ? id() : masterId + '_0', recurring:true, recurringEventId: masterId, start:shift(base.start), end:shift(base.end), origStart:shift(base.start) }));
+    }
+  }
+  // 最初から入っている繰り返しの例
+  { const b = Object.assign({ location:'', description:'', htmlLink:'', reminders:{useDefault:true, minutes:[]}, calendarId:'snu', title:'snu 週次ミーティング', allDay:false, start:at(1,9), end:at(1,10) });
+    rules.demoSeries = 'FREQ=WEEKLY;BYDAY=' + BYDAY[parseYmd(b.start.slice(0,10)).getDay()]; expand(b, rules.demoSeries, 'demoSeries', 0); }
+  const inSeries = (e, o, scope) => e.recurringEventId === o.recurringEventId && (scope === 'all' || new Date(e.origStart) >= new Date(o.origStart));
   return {
     listCalendars: () => clone(cals),
     getSettings: () => clone(settings),
@@ -1758,29 +2333,35 @@ var Demo = (function(){
       return { events: clone(events.filter(e => evStart(e) < b && evEnd(e) > a)), errors: [], done: [...done], doneAt: clone(doneAt) };
     },
     searchEvents: (ids, q, from, to) => ({ events: clone(events.filter(e => ids.includes(e.calendarId) && e.title.toLowerCase().includes(q.toLowerCase()) && (!from || evEnd(e) > new Date(from)) && (!to || evStart(e) < new Date(to)))).sort((a,b)=>evStart(a)-evStart(b)), errors: [], done: [...done] }),
+    getRecurrence: (cid, mid) => ({ rrule: rules[mid] || 'FREQ=WEEKLY', allDay: false }),
     createEvent: ev => {
       const base = Object.assign({ recurring:false, htmlLink:'' }, clone(ev)); delete base.originalCalendarId;
       if (base.attendeeEmails){ base.attendees = base.attendeeEmails.map(m => ({ email:m, status:'needsAction' })); delete base.attendeeEmails; }
       if (base.addMeet){ base.meet = 'https://meet.google.com/new-demo-link'; delete base.addMeet; } delete base.notify;
       const rr = base.rrule; delete base.rrule;
+      if (rr){ const mid = id(); rules[mid] = rr; expand(base, rr, mid, 0); return mid; }
       const first = Object.assign({}, base, { id:id() }); events.push(first);
-      if (rr === 'FREQ=WEEKLY' || rr === 'FREQ=DAILY'){ // デモでは数回分だけ展開
-        const stepD = rr === 'FREQ=DAILY' ? 1 : 7;
-        for (let i=1;i<8;i++){
-          const shift = s => s.length === 10 ? ymd(addDays(parseYmd(s), i*stepD)) : toISO(addDays(new Date(s), i*stepD));
-          events.push(Object.assign({}, base, { id:id(), recurring:true, start:shift(base.start), end:shift(base.end) }));
-        }
-      }
       return first.id;
     },
     updateEvent: ev => {
+      const u = clone(ev); if (!u.reminders) delete u.reminders; delete u.originalCalendarId;
+      if (u.attendeeEmails){ u.attendees = u.attendeeEmails.map(m => ({ email:m, status:'needsAction' })); delete u.attendeeEmails; }
+      if (u.addMeet){ u.meet = 'https://meet.google.com/new-demo-link'; delete u.addMeet; } delete u.notify;
+      if (u.scope === 'all' || u.scope === 'following'){ // デモ：件名・場所・メモだけを範囲に反映
+        if (u.rrule) rules[u.recurringEventId] = u.rrule;
+        events = events.map(e => inSeries(e, u, u.scope) ? Object.assign({}, e, { title:u.title, location:u.location, description:u.description, calendarId:u.calendarId }) : e);
+        return u.id;
+      }
+      delete u.scope; delete u.rrule;
       const i = events.findIndex(e => e.id === ev.id);
-      if (i >= 0){ const u = clone(ev); if (!u.reminders) delete u.reminders; delete u.originalCalendarId;
-        if (u.attendeeEmails){ u.attendees = u.attendeeEmails.map(m => ({ email:m, status:'needsAction' })); delete u.attendeeEmails; }
-        if (u.addMeet){ u.meet = 'https://meet.google.com/new-demo-link'; delete u.addMeet; } delete u.notify; events[i] = Object.assign({}, events[i], u); }
+      if (i >= 0) events[i] = Object.assign({}, events[i], u);
       return ev.id;
     },
-    deleteEvent: (cid, eid) => { events = events.filter(e => e.id !== eid); done.delete(cid+'|'+eid); return true; },
+    deleteEvent: (cid, eid, o) => {
+      const scope = (o && o.recurringEventId && o.scope) || 'this';
+      events = events.filter(e => scope === 'this' ? e.id !== eid : !inSeries(e, o, scope));
+      done.delete(cid+'|'+eid); return true;
+    },
     setDone: (key, on) => { if (on){ done.add(key); doneAt[key] = new Date().toISOString(); } else { done.delete(key); delete doneAt[key]; } return true; },
   };
 })();
