@@ -273,7 +273,7 @@
     <label class="opt"><input type="checkbox" id="optWN"> 週番号を表示</label>
     <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
     <label class="opt"><input type="checkbox" id="optDoneAt"> チェックした日時を表示する</label>
-    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動、予定のない所を長押ししてドラッグすると時間帯を指定して追加、予定の長押しで移動</div>
+    <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を、月表示でピンチすると1行の高さ（表示できる予定の数）を調整、左右スワイプで前後へ移動、予定のない所を長押ししてドラッグすると時間帯を指定して追加、予定の長押しで移動</div>
     </div>
     <div class="sgrp" data-g="sets" hidden>
     <h3>表示セットの一覧</h3>
@@ -418,7 +418,7 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 /* ========== 状態 ========== */
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
-  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null,
+  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null, moRowPx:null,
   weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
@@ -1609,11 +1609,12 @@ document.addEventListener('keydown', e => {
 let tch = null, pinch = null;
 const viewEl = document.getElementById('view');
 viewEl.addEventListener('touchstart', e => {
-  const body = document.getElementById('wkBody');
-  if (e.touches.length === 2 && state.view !== 'month' && body && body.contains(e.target)){
+  const month = state.view === 'month';
+  const body = document.getElementById(month ? 'moScroll' : 'wkBody');
+  if (e.touches.length === 2 && state.view !== 'agenda' && body && body.contains(e.target)){
     const [a,b] = e.touches;
     const mid = (a.clientY + b.clientY)/2 - body.getBoundingClientRect().top;
-    pinch = { d0: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY), h0: hourPx(), mid, t0: body.scrollTop + mid };
+    pinch = { month, d0: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY), h0: month ? rowPx() : hourPx(), mid, t0: body.scrollTop + mid };
     tch = null; return;
   }
   noSwipe = false;
@@ -1624,14 +1625,27 @@ viewEl.addEventListener('touchmove', e => {
   if (!pinch || e.touches.length !== 2) return;
   e.preventDefault();
   const [a,b] = e.touches;
-  const h = Math.max(28, Math.min(180, pinch.h0 * Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) / pinch.d0));
+  const ratio = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY) / pinch.d0;
+  if (pinch.month){
+    // 月表示：1行の高さを変える（広げると、1日に表示できる予定が増える）
+    const h = Math.max(56, Math.min(280, pinch.h0 * ratio));
+    document.documentElement.style.setProperty('--morow', h + 'px');
+    const g = document.getElementById('moScroll');
+    if (g) g.scrollTop = pinch.t0 * (h / pinch.h0) - pinch.mid;
+    return;
+  }
+  const h = Math.max(28, Math.min(180, pinch.h0 * ratio));
   document.documentElement.style.setProperty('--hour', h + 'px');
   const body = document.getElementById('wkBody');
   if (body) body.scrollTop = pinch.t0 * (h / pinch.h0) - pinch.mid;
 }, { passive:false });
 viewEl.addEventListener('touchend', e => {
   if (pinch){
-    if (e.touches.length < 2){ state.settings.hourPxMobile = Math.round(hourPx()); saveSettingsSoon(); pinch = null; tch = null; }
+    if (e.touches.length < 2){
+      if (pinch.month){ state.settings.moRowPx = Math.round(rowPx()); renderMonth(); }
+      else state.settings.hourPxMobile = Math.round(hourPx());
+      saveSettingsSoon(); pinch = null; tch = null;
+    }
     return;
   }
   if (!tch) return;
@@ -1660,6 +1674,7 @@ async function init(){
     state.view = state.settings.view || 'week';
     applyTheme(); applyUi(); applyWeekendVars();
     if (state.settings.hourPxMobile && isMobile()) document.documentElement.style.setProperty('--hour', state.settings.hourPxMobile + 'px');
+    if (state.settings.moRowPx && isMobile()) document.documentElement.style.setProperty('--morow', state.settings.moRowPx + 'px');
     syncSeg();
     renderSide();
   };
