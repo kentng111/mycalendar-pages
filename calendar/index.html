@@ -15,7 +15,7 @@
   :root{
     --bg:#fafaf8; --panel:#ffffff; --line:#e6e4df; --line2:#f0eee9;
     --text:#222; --muted:#888; --accent:#2f5d8a; --today:#d9472b; --sun:#c0392b; --sat:#2f6db5;
-    --hour:48px; --gutter:48px; --morow:120px;
+    --hour:48px; --gutter:48px; --morow:128px;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   }
   *{box-sizing:border-box}
@@ -107,9 +107,12 @@
   .mo-head{display:grid;grid-template-columns:repeat(7,1fr);background:var(--panel);border-bottom:1px solid var(--line)}
   .mo-head div{text-align:center;padding:6px;font-size:11px;color:var(--muted)}
   .mo-head div:nth-child(6){color:var(--sat)} .mo-head div:nth-child(7){color:var(--sun)}
-  .mo-grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:var(--morow);align-content:start;overflow:auto;overscroll-behavior:contain}
+  .mo-grid{flex:1;display:block;overflow:auto;overscroll-behavior:contain}
+  .mo-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
+  .mbar{position:absolute;height:21px;margin:0;z-index:2}
   .mc{border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:3px 0;height:var(--morow);overflow:hidden;cursor:pointer;background:var(--panel)}
   .mc.alt{background:#f3f5f9}
+  .mc.we-sat,.col.we-sat{background:var(--satbg)} .mc.we-sun,.col.we-sun{background:var(--sunbg)}
   .mc .n{font-size:12px;padding:0 6px 2px;display:inline-block}
   .mc.today .n{color:#fff;background:var(--today);border-radius:10px;margin-left:4px;padding:0 6px}
   .mc.sun .n,.mc.hol .n{color:var(--sun)} .mc.sat .n{color:var(--sat)}
@@ -149,7 +152,7 @@
 
   /* スマホ */
   @media (max-width:760px){
-    :root{--gutter:34px;--hour:44px;--morow:92px}
+    :root{--gutter:34px;--hour:44px;--morow:100px}
     #side{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:2px 0 20px rgba(0,0,0,.15)}
     #side.open{transform:none}
     #app.nosb #side{display:block}
@@ -189,6 +192,9 @@
     <div class="opt-sel"><span>表示の開始時刻</span><select id="optHS"></select></div>
     <div class="opt-sel"><span>表示の終了時刻</span><select id="optHE"></select></div>
     <label class="opt"><input type="checkbox" id="optFocus"> 週表示でタップした日を広げる（スマホ）</label>
+    <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
+    <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
+    <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
     <div class="hint">スマホ：週・日表示で2本指ピンチすると縦の幅を調整、左右スワイプで前後へ移動</div>
     <h3>通知</h3>
     <div class="opt-sel"><span>新しい予定の通知</span><select id="optNewRem"></select></div>
@@ -303,7 +309,16 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 /* ========== 状態 ========== */
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
-  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null };
+  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null,
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee' };
+// 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
+const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
+const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
+function applyWeekendVars(){
+  const r = document.documentElement.style;
+  r.setProperty('--satbg', state.settings.satBg || '#eef4fc');
+  r.setProperty('--sunbg', state.settings.sunBg || '#fdf0ee');
+}
 let moRange = null, moGoto = null, moShift = 0, moTick = false;
 function hourRange(){
   let a = +state.settings.hourStart || 0, b = +state.settings.hourEnd || 24;
@@ -333,9 +348,13 @@ function textColor(hex){
   const h = hex.replace('#',''); const r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
   return (r*299+g*587+b*114)/1000 > 150 ? '#222' : '#fff';
 }
+// 色の優先順位：このアプリで変えた色 → Googleカレンダーの色 → 予備のパレット
+// （アプリで色を変えても、Googleカレンダー側の色は変わらない：Googleには何も書き込まない）
 function calColor(calId){
   if (state.settings.colors[calId]) return state.settings.colors[calId];
-  const i = state.calendars.findIndex(c => c.id === calId);
+  const c = state.calendars.find(x => x.id === calId);
+  if (c && /^#[0-9a-f]{6}$/i.test(c.googleColor || '')) return c.googleColor;
+  const i = state.calendars.findIndex(x => x.id === calId);
   return PALETTE[(i < 0 ? 0 : i) % PALETTE.length];
 }
 function colorFor(ev){
@@ -427,6 +446,7 @@ async function load(opts){
 
 /* ========== 描画 ========== */
 function render(){
+  applyWeekendVars();
   renderTitle();
   if (state.view === 'month') renderMonth(); else renderDays();
 }
@@ -475,9 +495,9 @@ function renderDays(){
   h += `</div>`;
 
   // 終日（複数日の帯を段に詰める）
-  const allday = evs.filter(e => e.allDay).map(e => {
-    const s = Math.max(0, Math.round((evStart(e)-ws)/864e5));
-    const en = Math.min(n, Math.round((evEnd(e)-ws)/864e5));
+  const allday = evs.filter(e => e.allDay || isBar(e)).map(e => {
+    const s = Math.max(0, Math.floor((evStart(e)-ws)/864e5 + 1e-6));
+    const en = Math.min(n, Math.ceil((evEnd(e)-ws)/864e5 - 1e-6));
     return { e, s, en };
   }).filter(x => x.en > x.s).sort((a,b) => a.s-b.s || (b.en-b.s)-(a.en-a.s));
   const lanes = [];
@@ -492,9 +512,9 @@ function renderDays(){
   for (let i=hS+1;i<hE;i++) h += `<div style="top:calc(var(--hour)*${i-hS})">${i}:00</div>`;
   h += `</div>`;
   days.forEach(d => {
-    h += `<div class="col ${sameDay(d,today)?'today':''} ${ymd(d)===fd?'foc':''}" data-day="${ymd(d)}">`;
+    h += `<div class="col ${sameDay(d,today)?'today':''} ${ymd(d)===fd?'foc':''} ${weCls(d, hol.has(ymd(d)))}" data-day="${ymd(d)}">`;
     const dayStart = d, dayEnd = addDays(d,1);
-    const items = evs.filter(e => !e.allDay && evStart(e) < dayEnd && evEnd(e) > dayStart).map(e => {
+    const items = evs.filter(e => !e.allDay && !isBar(e) && evStart(e) < dayEnd && evEnd(e) > dayStart).map(e => {
       const s = Math.max(evStart(e), dayStart), en = Math.min(evEnd(e), dayEnd);
       const s0 = (s-dayStart)/6e4, en0 = Math.max((en-dayStart)/6e4, s0+20);
       return { e, s:Math.max(s0, hS*60), en:Math.min(en0, hE*60) };
@@ -550,22 +570,46 @@ function renderMonth(){
   const today = new Date();
   const hol = holidays();
   const evs = visibleEvents().slice().sort((a,b) => (b.allDay - a.allDay) || (evStart(a)-evStart(b)));
+  const bars = evs.filter(isBar), singles = evs.filter(e => !isBar(e));
   const cap = Math.max(1, Math.floor((rowPx() - 24) / 21));
 
   let h = `<div class="mo-head">${['月','火','水','木','金','土','日'].map(x=>`<div>${x}</div>`).join('')}</div><div class="mo-grid" id="moScroll">`;
-  for (let i=0;i<cells;i++){
-    const d = addDays(gs,i), dn = addDays(d,1);
-    const list = evs.filter(e => evStart(e) < dn && evEnd(e) > d);
-    const MAX = list.length > cap ? cap - 1 : list.length;
-    const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':''].join(' ');
-    const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
-    h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>`;
-    list.slice(0,MAX).forEach(e => {
-      const dn2 = isDone(e) ? 'done' : '';
-      if (e.allDay) h += `<div class="chip solid ${dn2}" style="${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
-      else h += `<div class="chip ${dn2}" style="color:#222;${opSt(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}"><span class="dot" style="background:${colorFor(e)}"></span>${hm(evStart(e))} ${esc(e.title)}</div>`;
+  for (let w=0; w<cells/7; w++){
+    const ws = addDays(gs, w*7), we = addDays(ws, 7);
+    // この週にかかる帯を段に詰める
+    const wb = bars.filter(e => evStart(e) < we && evEnd(e) > ws).map(e => ({
+      e, s: Math.max(0, Math.floor((evStart(e)-ws)/864e5 + 1e-6)), en: Math.min(7, Math.ceil((evEnd(e)-ws)/864e5 - 1e-6))
+    })).filter(x => x.en > x.s).sort((a,b) => a.s-b.s || (b.en-b.s)-(a.en-a.s));
+    const lanes = [];
+    wb.forEach(x => { let l = 0; while (lanes[l] && lanes[l] > x.s) l++; lanes[l] = x.en; x.lane = l; });
+    const shownBars = wb.filter(x => x.lane < cap - 1 || (x.lane < cap && lanes.length <= cap));
+    const L = Math.min(lanes.length, cap) ;
+    const hiddenBar = [0,0,0,0,0,0,0];
+    wb.forEach(x => { if (!shownBars.includes(x)) for (let k=x.s;k<x.en;k++) hiddenBar[k]++; });
+    h += `<div class="mo-week">`;
+    for (let k=0;k<7;k++){
+      const d = addDays(ws,k), dn = addDays(d,1);
+      const list = singles.filter(e => evStart(e) < dn && evEnd(e) > d);
+      const avail = Math.max(0, cap - L);
+      const extra = hiddenBar[k];
+      const MAX = (list.length + extra > avail) ? Math.max(0, avail - 1) : list.length;
+      const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
+      const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
+      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span><div style="height:${L*21}px"></div>`;
+      list.slice(0,MAX).forEach(e => {
+        const dn2 = isDone(e) ? 'done' : '';
+        if (e.allDay) h += `<div class="chip solid ${dn2}" style="${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
+        else h += `<div class="chip ${dn2}" style="color:#222;${opSt(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}"><span class="dot" style="background:${colorFor(e)}"></span>${hm(evStart(e))} ${esc(e.title)}</div>`;
+      });
+      const rest = list.length - MAX + extra;
+      if (rest > 0) h += `<div class="more" data-goto="${ymd(d)}" data-day-view="1">他 ${rest} 件</div>`;
+      h += `</div>`;
+    }
+    shownBars.forEach(x => {
+      const e = x.e, dn2 = isDone(e) ? 'done' : '';
+      const contL = evStart(e) < ws, contR = evEnd(e) > we;
+      h += `<div class="chip solid mbar ${dn2}" style="left:calc(${x.s/7*100}% + 2px);width:calc(${(x.en-x.s)/7*100}% - 4px);top:${22 + x.lane*21}px;${contL?'border-top-left-radius:0;border-bottom-left-radius:0;':''}${contR?'border-top-right-radius:0;border-bottom-right-radius:0;':''}${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
     });
-    if (list.length > MAX) h += `<div class="more" data-goto="${ymd(d)}" data-day-view="1">他 ${list.length-MAX} 件</div>`;
     h += `</div>`;
   }
   h += `</div>`;
@@ -633,6 +677,9 @@ function renderSide(){
   document.getElementById('optHE').innerHTML = [...Array(21).keys()].map(i => i+4).map(i => `<option value="${i}">${i}:00</option>`).join('');
   document.getElementById('optHS').value = hS; document.getElementById('optHE').value = hE;
   document.getElementById('optFocus').checked = !!state.settings.focusWeek;
+  document.getElementById('optWe').checked = !!state.settings.weekendOn;
+  document.getElementById('optSatBg').value = state.settings.satBg || '#eef4fc';
+  document.getElementById('optSunBg').value = state.settings.sunBg || '#fdf0ee';
   document.getElementById('ruleList').innerHTML = state.settings.rules.map((r,i) => `
     <div class="rule-row">
       <input type="text" data-rk="${i}" value="${esc(r.keyword)}" placeholder="例：YY096">
@@ -666,7 +713,7 @@ function openEditor(ev){
   const cal = calById(ev.calendarId);
   const ro = !isNew && cal && !cal.writable;
   // 既存の予定は同じアカウント内のカレンダーにだけ移動できる
-  const writable = state.calendars.filter(c => c.writable && (isNew || !cal || c.acct === cal.acct));
+  const writable = state.calendars.filter(c => c.writable && (isNew || !cal || c.acct === cal.acct) && (!state.settings.hidden.includes(c.id) || c.id === ev.calendarId));
   const s = evStart(ev), e = evEnd(ev);
   const endDisp = ev.allDay ? addDays(e,-1) : e;
   const dis = ro ? 'disabled' : '';
@@ -809,7 +856,10 @@ async function saveEditor(orig, isNew, rem){
   }catch(err){ alert('保存できませんでした：' + (err.message||err)); setStatus(''); }
 }
 
-function defaultCal(){ return state.calendars.find(c => c.writable && c.primary) || state.calendars.find(c => c.writable); }
+function defaultCal(){
+  const ok = c => c.writable && !state.settings.hidden.includes(c.id);
+  return state.calendars.find(c => ok(c) && c.primary) || state.calendars.find(ok) || state.calendars.find(c => c.writable);
+}
 function newReminders(allDay){
   const v = state.settings.newReminder;
   if (v === 'default') return { useDefault:true, minutes:[] };
@@ -983,6 +1033,8 @@ side.addEventListener('change', e => {
     if (t.checked) load(); else render(); // 表示に戻したカレンダーだけ、予定を取得し直す
   }
   if (t.id === 'optHideDone'){ state.settings.hideDone = t.checked; render(); saveSettingsSoon(); }
+  if (t.id === 'optWe'){ state.settings.weekendOn = t.checked; render(); saveSettingsSoon(); }
+  if (t.id === 'optSatBg' || t.id === 'optSunBg'){ state.settings[t.id === 'optSatBg' ? 'satBg' : 'sunBg'] = t.value; applyWeekendVars(); saveSettingsSoon(); }
   if (t.id === 'optFocus'){ state.settings.focusWeek = t.checked; render(); saveSettingsSoon(); }
   if (t.id === 'optHS' || t.id === 'optHE'){
     let a = +document.getElementById('optHS').value, b = +document.getElementById('optHE').value;
