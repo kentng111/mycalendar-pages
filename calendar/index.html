@@ -24,10 +24,6 @@
   #app{display:flex;height:100vh}
 
   /* サイドバー */
-  #side{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px}
-  #side h3{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px;font-weight:600}
-  #side h3:first-of-type{margin-top:14px}
-  #search{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fbfbfa}
   .cal-row{display:flex;align-items:center;gap:8px;padding:4px 2px}
   .cal-row label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;overflow:hidden}
   .cal-row label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -64,10 +60,6 @@
   .seg button{background:color-mix(in srgb, var(--c) 12%, var(--panel))}
   .seg button.on{background:var(--c);color:#fff}
   .seg button[data-v=day]{--c:#2f7fc1} .seg button[data-v=week]{--c:#2e9a62} .seg button[data-v=month]{--c:#d9822b} .seg button[data-v=agenda]{--c:#8e5bc2}
-  #app.nosb #side{display:none}
-  #sideBg{display:none}
-  #sideHead{display:flex;justify-content:flex-end;margin:-6px -4px 4px}
-  #sideHead .x{font-size:20px;padding:2px 8px}
   #status{font-size:11px;color:var(--muted);min-width:60px;text-align:right}
   #view{flex:1;overflow:hidden;display:flex;flex-direction:column}
 
@@ -95,7 +87,7 @@
        background-image:linear-gradient(var(--line2) 1px,transparent 1px);background-size:100% var(--hour)}
   .col.today{background-color:#fff8f3}
   .ev{position:absolute;border-radius:var(--rad);padding:2px 5px;font-size:11.5px;overflow:hidden;cursor:pointer;
-      border-left:3px solid rgba(0,0,0,.25);line-height:1.3;user-select:none}
+      line-height:1.3;user-select:none}
   .ev .t{font-size:10.5px;opacity:.85}
   .ev .rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
   .ev.dragging{opacity:.8;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:20}
@@ -168,6 +160,7 @@
   .stabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
   .stab{border:none;background:none;padding:5px 10px;border-radius:14px;color:var(--text)}
   .stab.on{background:var(--accent);color:#fff}
+  @media (min-width:761px){ .setp{width:min(960px,94vw);height:min(900px,92vh);padding:20px 26px} .setp .stab{padding:6px 14px;font-size:14px} .setp h3{font-size:12px} }
   .sgrp[hidden]{display:none}
   .setrow{display:flex;gap:6px;align-items:center;margin-bottom:7px}
   .setrow input[type=text]{flex:1;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text)}
@@ -211,7 +204,7 @@
     --sun:#ff8a7a; --sat:#7fb2f0; --alt:#191a1e; color-scheme:dark;
   }
   html[data-theme=dark] .btn:hover{background:#2a2c32}
-  html[data-theme=dark] #search,html[data-theme=dark] .opt-sel select,html[data-theme=dark] .f input,html[data-theme=dark] .f select,html[data-theme=dark] .f textarea,
+  html[data-theme=dark] .opt-sel select,html[data-theme=dark] .f input,html[data-theme=dark] .f select,html[data-theme=dark] .f textarea,
   html[data-theme=dark] .rule-row input[type=text]{background:#26282e;color:var(--text);border-color:var(--line)}
   html[data-theme=dark] .note{background:#26282e}
   html[data-theme=dark] .sr:hover{background:#26282e}
@@ -223,10 +216,6 @@
   /* スマホ */
   @media (max-width:760px){
     :root{--gutter:34px;--hour:44px;--morow:100px}
-    #side{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:2px 0 20px rgba(0,0,0,.15)}
-    #side.open{transform:none}
-    #app.nosb #side{display:block}
-    #side.open ~ #sideBg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:35}
     #toolbar{flex-wrap:wrap;padding:8px}
     #toolbar .title{font-size:15px}
     .wk-head .d .num{font-size:15px}
@@ -243,16 +232,8 @@
 </head>
 <body>
 <div id="app">
-  <aside id="side">
-    <div id="sideHead"><button class="x" id="sideClose" title="閉じる">×</button></div>
-    <input id="search" type="search" placeholder="予定を検索（Enter）">
-    <h3>設定</h3>
-    <button class="small-btn" id="openSet" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 設定を開く</button>
-  </aside>
-  <div id="sideBg"></div>
   <main id="main">
     <div id="toolbar">
-      <button class="btn" id="menuBtn">☰</button>
       <button class="btn" id="todayBtn">今日</button>
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
@@ -264,6 +245,7 @@
         <button data-v="agenda">一覧</button>
       </div>
       <button class="btn primary" id="newBtn">＋ 予定</button>
+      <button class="btn" id="searchBtn" title="検索" aria-label="検索" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="btn" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <span id="status"></span>
     </div>
@@ -516,8 +498,7 @@ function opSt(ev){
 }
 function styleFor(ev, soft){
   const c = colorFor(ev);
-  const fr = frameOf(ev);
-  if (soft) return `${opSt(ev)}${frameSt(ev)}background:${c}22;color:var(--text);border-left-color:${fr || c}`;
+  if (soft) return `${opSt(ev)}${frameSt(ev)}background:${c}22;color:var(--text)`;
   return `${opSt(ev)}${frameSt(ev)}background:${c};color:${textColor(c)}`;
 }
 const calById = id => state.calendars.find(c => c.id === id);
@@ -1225,23 +1206,19 @@ function periodRange(p){
   if (p === 'year') return [new Date(n.getFullYear(),0,1), new Date(n.getFullYear()+1,0,1)];
   return [new Date(n.getTime() - 365*D), new Date(n.getTime() + 365*D)];
 }
-function doSearch(q){
-  if (!q.trim()) return;
-  srState.q = q.trim();
-  runSearch();
-}
+function openSearch(){ srState.q = ''; runSearch(); }
 async function runSearch(){
   setStatus('検索中…');
   try{
     const ids = srState.cal ? [srState.cal] : state.calendars.filter(c => !c.holiday && !c.error).map(c => c.id);
     const [from, to] = periodRange(srState.period);
-    const res = await call('searchEvents', ids, srState.q, toISO(from), toISO(to));
+    const res = srState.q ? await call('searchEvents', ids, srState.q, toISO(from), toISO(to)) : { events: [], done: [] };
     setStatus('');
     const dn = new Set(res.done || [...state.done]);
     let list = res.events;
     if (srState.undone) list = list.filter(e => !dn.has(keyOf(e)) && canCheck(e));
     const m = document.getElementById('modal');
-    m.innerHTML = `<h2>検索（${list.length}件）</h2>
+    m.innerHTML = `<h2>検索${srState.q ? `（${list.length}件）` : ''}</h2>
       <div class="srbar"><input type="text" id="srQ" value="${esc(srState.q)}">
         <select id="srCal"><option value="">すべてのカレンダー</option>${state.calendars.filter(c => !c.holiday && !c.error).map(c => `<option value="${esc(c.id)}" ${c.id===srState.cal?'selected':''}>${esc(c.name)}${c.acct ? '（' + esc(c.acct) + '）' : ''}</option>`).join('')}</select>
         <select id="srP">${SR_PERIODS.map(([v,l]) => `<option value="${v}" ${v===srState.period?'selected':''}>${l}</option>`).join('')}</select>
@@ -1251,7 +1228,7 @@ async function runSearch(){
         const s = evStart(e);
         return `<div class="sr" data-sr="${i}"><div class="sd">${s.getFullYear()}/${s.getMonth()+1}/${s.getDate()}（${DOW[s.getDay()]}）${e.allDay?'':'<br>'+hm(s)}</div>
           <div class="st"><span class="dot" style="background:${colorFor(e)}"></span>${esc(e.title)}<div class="hint">${esc(calById(e.calendarId)?.name||'')}</div></div></div>`;
-      }).join('') || '<div class="hint">見つかりませんでした</div>'}</div>
+      }).join('') || (srState.q ? '<div class="hint">見つかりませんでした</div>' : '<div class="hint">キーワードを入力して Enter</div>')}</div>
       <div class="actions"><button class="btn" id="srClose">閉じる</button><button class="btn primary" id="srGo">検索</button></div>`;
     const again = () => {
       srState.q = document.getElementById('srQ').value.trim(); srState.cal = document.getElementById('srCal').value;
@@ -1262,6 +1239,7 @@ async function runSearch(){
     document.getElementById('srQ').onkeydown = e => { if (e.key === 'Enter') again(); };
     ['srCal','srP','srU'].forEach(id => document.getElementById(id).onchange = again);
     document.getElementById('srClose').onclick = closeEditor;
+    if (!srState.q) setTimeout(() => document.getElementById('srQ').focus(), 50);
     m.querySelectorAll('[data-sr]').forEach(el => el.onclick = async () => {
       const e = list[+el.dataset.sr];
       closeEditor();
@@ -1272,7 +1250,6 @@ async function runSearch(){
     });
     document.getElementById('modalBg').style.display = 'flex';
     state.modalOpen = true;
-    document.getElementById('side').classList.remove('open');
   }catch(err){ setStatus('検索エラー'); console.error(err); }
 }
 
@@ -1444,13 +1421,11 @@ document.addEventListener('click', e => {
 document.getElementById('modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeEditor(); });
 
 /* ---- サイドバー操作 ---- */
-const side = document.getElementById('side');
 const setEl = document.getElementById('setBg');
-const bothOn = (t, f) => { side.addEventListener(t, f); setEl.addEventListener(t, f); };
-function openSettings(){ renderSide(); setEl.style.display = 'flex'; state.modalOpen = true; document.getElementById('side').classList.remove('open'); }
+const bothOn = (t, f) => setEl.addEventListener(t, f);
+function openSettings(){ renderSide(); setEl.style.display = 'flex'; state.modalOpen = true; }
 function closeSettings(){ setEl.style.display = 'none'; state.modalOpen = false; }
 document.getElementById('setBtn').onclick = openSettings;
-document.getElementById('openSet').onclick = openSettings;
 document.getElementById('setClose').onclick = closeSettings;
 setEl.addEventListener('click', e => {
   if (e.target === setEl){ closeSettings(); return; }
@@ -1582,7 +1557,7 @@ document.getElementById('addRule').onclick = () => {
   renderSide(); saveSettingsSoon();
   const inputs = document.querySelectorAll('[data-rk]'); inputs[inputs.length-1]?.focus();
 };
-document.getElementById('search').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(e.target.value); });
+document.getElementById('searchBtn').onclick = openSearch;
 
 /* ---- ツールバー ---- */
 function step(n){
@@ -1604,14 +1579,6 @@ document.getElementById('newBtn').onclick = () => {
   newEventAt(base, sameDay(base, new Date()) ? Math.min(new Date().getHours()+1, 23)*60 : 9*60);
 };
 const appEl = document.getElementById('app');
-function setSide(open){
-  if (isMobile()) side.classList.toggle('open', open);
-  else { appEl.classList.toggle('nosb', !open); state.settings.sideClosed = !open; saveSettingsSoon(); }
-}
-const sideIsOpen = () => isMobile() ? side.classList.contains('open') : !appEl.classList.contains('nosb');
-document.getElementById('menuBtn').onclick = () => setSide(!sideIsOpen());
-document.getElementById('sideClose').onclick = () => setSide(false);
-document.getElementById('sideBg').onclick = () => setSide(false);
 function syncSeg(){ document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view)); }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 document.addEventListener('keydown', e => {
@@ -1625,7 +1592,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'm') setView('month');
   else if (e.key === 'a') setView('agenda');
   else if (e.key === 'n') { e.preventDefault(); document.getElementById('newBtn').click(); }
-  else if (e.key === '/') { e.preventDefault(); setSide(true); document.getElementById('search').focus(); }
+  else if (e.key === '/') { e.preventDefault(); openSearch(); }
 });
 
 /* ---- タッチ：左右スワイプで移動、2本指ピンチで縦の幅を調整 ---- */
@@ -1683,7 +1650,6 @@ async function init(){
     state.view = state.settings.view || 'week';
     applyTheme(); applyUi(); applyWeekendVars();
     if (state.settings.hourPxMobile && isMobile()) document.documentElement.style.setProperty('--hour', state.settings.hourPxMobile + 'px');
-    appEl.classList.toggle('nosb', !!state.settings.sideClosed && !isMobile());
     syncSeg();
     renderSide();
   };
