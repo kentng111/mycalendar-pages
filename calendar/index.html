@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Calendar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="robots" content="noindex">
 <title>Calendar</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -44,12 +46,13 @@
 
   /* メイン */
   #main{flex:1;display:flex;flex-direction:column;min-width:0}
-  #toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
-  #toolbar .title{font-size:17px;font-weight:600;margin-left:6px;white-space:nowrap}
+  #toolbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+  #toolbar .title{display:none}
   .btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px}
   .btn:hover{background:#f3f2ef}
   .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto}
-  #presetChips{display:none;gap:6px;overflow-x:auto;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap}
+  #presetChips{display:none;gap:6px;overflow-x:auto;white-space:nowrap;flex:1;min-width:0;margin:0 6px;scrollbar-width:none}
+  #presetChips::-webkit-scrollbar{display:none}
   #presetChips.has{display:flex}
   .tchip{flex:none;border:1.5px solid var(--pc, var(--muted));color:var(--pc, var(--muted));background:transparent;border-radius:15px;padding:3px 13px;font-weight:600}
   .tchip.on{background:var(--pc, var(--muted));color:#fff}
@@ -60,7 +63,8 @@
   .seg button{background:color-mix(in srgb, var(--c) 12%, var(--panel))}
   .seg button.on{background:var(--c);color:#fff}
   .seg button[data-v=day]{--c:#2f7fc1} .seg button[data-v=week]{--c:#2e9a62} .seg button[data-v=month]{--c:#d9822b} .seg button[data-v=agenda]{--c:#8e5bc2}
-  #status{font-size:11px;color:var(--muted);min-width:60px;text-align:right}
+  #status{position:fixed;left:10px;bottom:8px;z-index:30;font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:2px 9px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  #status:empty{display:none}
   #view{flex:1;overflow:hidden;display:flex;flex-direction:column}
 
   /* 週・日表示 */
@@ -216,8 +220,11 @@
   /* スマホ */
   @media (max-width:760px){
     :root{--gutter:34px;--hour:44px;--morow:100px}
-    #toolbar{flex-wrap:wrap;padding:8px}
-    #toolbar .title{font-size:15px}
+    #toolbar{flex-wrap:wrap;gap:4px;padding:calc(6px + env(safe-area-inset-top, 0px)) 6px 6px}
+    #toolbar .btn{padding:5px 8px}
+    .seg button{padding:5px 7px}
+    .nt{display:none}
+    #presetChips{order:5;flex:0 0 100%;margin:2px 0 0;padding-bottom:2px}
     .wk-head .d .num{font-size:15px}
     .wk-head .d.today .num{width:24px;height:24px;line-height:24px}
     .wk-head .d .hname{font-size:8px;line-height:1.1;white-space:normal;max-height:18px;overflow:hidden;word-break:break-all}
@@ -238,18 +245,18 @@
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
       <span class="title" id="title"></span>
+      <div id="presetChips"></div>
       <div class="seg">
         <button data-v="day">日</button>
         <button data-v="week" class="on">週</button>
         <button data-v="month">月</button>
         <button data-v="agenda">一覧</button>
       </div>
-      <button class="btn primary" id="newBtn">＋ 予定</button>
+      <button class="btn primary" id="newBtn" title="予定を追加">＋<span class="nt"> 予定</span></button>
       <button class="btn" id="searchBtn" title="検索" aria-label="検索" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       <button class="btn" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <span id="status"></span>
     </div>
-    <div id="presetChips"></div>
     <div id="view"></div>
   </main>
 </div>
@@ -430,6 +437,7 @@ function applyUi(){
   const m = (isDark() ? ui.dark : ui.light) || {};
   UI_VARS.forEach(([k, v]) => { if (m[k]) r.setProperty(v, m[k]); });
   r.setProperty('--fs', (ui.fs || 13) + 'px'); r.setProperty('--rad', (ui.rad ?? 5) + 'px');
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = hex6(getComputedStyle(document.documentElement).getPropertyValue('--panel'));
 }
 const hex6 = c => { c = String(c).trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + [...c.slice(1)].map(x => x + x).join(''); return /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000'; };
 function renderUiList(){
