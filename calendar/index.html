@@ -325,7 +325,7 @@
     <div class="sgrp" data-g="memo" hidden>
     <h3>メモ</h3>
     <div class="hint">色・チェックはこのアプリにだけ保存され、Googleカレンダー側や他の人の表示は変わりません。<br>
-      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索</div>
+      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索／月表示で + − 行の高さ（Ctrl+ホイールも可）</div>
     </div>
   </div></div>
 <div id="modalBg"><div id="modal"></div></div>
@@ -418,7 +418,7 @@ const REPEATS = [['','繰り返さない'],['FREQ=DAILY','毎日'],['FREQ=WEEKLY
 /* ========== 状態 ========== */
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
-  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null, moRowPx:null,
+  hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null, moRowPx:null, moRowPxPc:null,
   weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
@@ -1601,9 +1601,33 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'w') setView('week');
   else if (e.key === 'm') setView('month');
   else if (e.key === 'a') setView('agenda');
+  else if (state.view === 'month' && !e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) setMoRow(rowPx() * 1.15);
+  else if (state.view === 'month' && !e.ctrlKey && !e.metaKey && (e.key === '-' || e.key === '_')) setMoRow(rowPx() / 1.15);
   else if (e.key === 'n') { e.preventDefault(); document.getElementById('newBtn').click(); }
   else if (e.key === '/') { e.preventDefault(); openSearch(); }
 });
+
+/* ---- 月表示：PCでは Ctrl+ホイール（トラックパッドのピンチ）や +/- キーで1行の高さを変える ---- */
+const rowKey = () => isMobile() ? 'moRowPx' : 'moRowPxPc';
+let moZoomTimer = 0;
+function setMoRow(h, anchorY){
+  const g = document.getElementById('moScroll'); if (!g) return;
+  h = Math.max(56, Math.min(280, h));
+  const h0 = rowPx(); if (Math.abs(h - h0) < .5) return;
+  const mid = anchorY == null ? g.clientHeight / 2 : anchorY - g.getBoundingClientRect().top;
+  const t0 = g.scrollTop + mid;
+  document.documentElement.style.setProperty('--morow', h + 'px');
+  g.scrollTop = t0 * (h / h0) - mid;
+  clearTimeout(moZoomTimer);
+  moZoomTimer = setTimeout(() => { state.settings[rowKey()] = Math.round(rowPx()); renderMonth(); saveSettingsSoon(); }, 180);
+}
+document.addEventListener('wheel', e => {
+  if (!e.ctrlKey || state.view !== 'month' || state.modalOpen) return;
+  const g = document.getElementById('moScroll');
+  if (!g || !g.contains(e.target)) return;
+  e.preventDefault();
+  setMoRow(rowPx() * Math.exp(-e.deltaY * (Math.abs(e.deltaY) >= 50 ? 0.002 : 0.01)), e.clientY);
+}, { passive:false });
 
 /* ---- タッチ：左右スワイプで移動、2本指ピンチで縦の幅を調整 ---- */
 let tch = null, pinch = null;
@@ -1642,7 +1666,7 @@ viewEl.addEventListener('touchmove', e => {
 viewEl.addEventListener('touchend', e => {
   if (pinch){
     if (e.touches.length < 2){
-      if (pinch.month){ state.settings.moRowPx = Math.round(rowPx()); renderMonth(); }
+      if (pinch.month){ state.settings[rowKey()] = Math.round(rowPx()); renderMonth(); }
       else state.settings.hourPxMobile = Math.round(hourPx());
       saveSettingsSoon(); pinch = null; tch = null;
     }
@@ -1674,7 +1698,7 @@ async function init(){
     state.view = state.settings.view || 'week';
     applyTheme(); applyUi(); applyWeekendVars();
     if (state.settings.hourPxMobile && isMobile()) document.documentElement.style.setProperty('--hour', state.settings.hourPxMobile + 'px');
-    if (state.settings.moRowPx && isMobile()) document.documentElement.style.setProperty('--morow', state.settings.moRowPx + 'px');
+    if (state.settings[rowKey()]) document.documentElement.style.setProperty('--morow', state.settings[rowKey()] + 'px');
     syncSeg();
     renderSide();
   };
