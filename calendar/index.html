@@ -195,7 +195,7 @@
   .ag-more{display:block;margin:14px auto}
   .wn{font-size:10px;color:var(--muted)}
   .wk-head .wn{padding-top:12px;text-align:right;padding-right:4px}
-  .mc .wnl{position:absolute;right:4px;bottom:2px;font-size:10px;color:var(--muted)}
+  .mc .wnl{position:absolute;right:3px;top:2px;z-index:3;font-size:10px;line-height:1;padding:2px 4px;border-radius:8px;background:var(--line2);color:var(--muted);pointer-events:none}
   .mc{position:relative}
   .pbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
   .pchip{display:inline-flex;align-items:center;border:1px solid var(--pc, var(--line));border-radius:14px;overflow:hidden}
@@ -602,7 +602,7 @@ function labelMin(m, allDay){
 const PALETTE = ['#4a7fb5','#d0743c','#5a9a6e','#a05fa8','#c9a227','#c4515b','#3b9aa0','#7a6f5f','#6b7fd0','#8a9a3c'];
 const DEFAULT_SETTINGS = { colors:{}, hidden:[], rules:[], hideDone:false, newReminder:'default', view:'week',
   hourStart:0, hourEnd:24, opacity:{}, focusWeek:true, hourPxMobile:null, moRowPx:null, moRowPxPc:null,
-  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:false, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, rokuyo:'all', dedup:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
+  weekendOn:true, satBg:'#eef4fc', sunBg:'#fdf0ee', theme:'auto', weekStart:1, weekNum:true, presets:[], locked:[], frames:{}, frameOn:false, frameColor:'#333333', frameWidth:2, showDoneAt:true, rokuyo:'all', dedup:true, ui:{ light:{}, dark:{}, fs:13, rad:5 } };
 // 複数日にわたる予定（終日の複数日、または24時間以上の予定）は、日ごとに並べず帯で表示する
 const isBar = e => e.allDay ? (evEnd(e) - evStart(e)) > 864e5 : (evEnd(e) - evStart(e)) >= 864e5;
 const weCls = (d, isHol) => !state.settings.weekendOn ? '' : (d.getDay() === 6 ? 'we-sat' : (d.getDay() === 0 || isHol ? 'we-sun' : ''));
