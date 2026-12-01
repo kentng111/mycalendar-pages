@@ -1059,7 +1059,7 @@ function renderMonth(){
       const contL = evStart(e) < ws, contR = evEnd(e) > we;
       h += `<div class="chip solid mbar ${dn2}" style="left:calc(${x.s/7*100}% + 2px);width:calc(${(x.en-x.s)/7*100}% - 4px);top:${22 + x.lane*21}px;${contL?'border-top-left-radius:0;border-bottom-left-radius:0;':''}${contR?'border-top-right-radius:0;border-bottom-right-radius:0;':''}${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
     });
-    h += `</div>`;
+    h += `</div></div>`; // mo-week, mo-row
   }
   h += `</div>`;
   view.innerHTML = h;
