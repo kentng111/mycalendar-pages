@@ -113,11 +113,14 @@
   .done .nm,.chip.done{text-decoration:line-through}
 
   /* 月表示 */
-  .mo-head{display:grid;grid-template-columns:repeat(7,1fr);background:var(--panel);border-bottom:1px solid var(--line)}
+  .mo-head{display:grid;grid-template-columns:var(--mog,30px) repeat(7,1fr);background:var(--panel);border-bottom:1px solid var(--line)}
   .mo-head div{text-align:center;padding:6px;font-size:11px;color:var(--muted)}
   .mo-head div.sa{color:var(--sat)} .mo-head div.su{color:var(--sun)}
   .mo-grid{flex:1;display:block;overflow:auto;overscroll-behavior:contain}
-  .mo-week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
+  .mo-row{display:flex;height:var(--morow)}
+  .mo-side{flex:none;width:var(--mog,30px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:5px;background:var(--panel);border-right:var(--lw) solid var(--line2);border-bottom:var(--lw) solid var(--line2);color:var(--muted);line-height:1.1;overflow:hidden}
+  .mo-side b{font-size:12px;color:var(--text)} .mo-side.alt{background:var(--alt)} .mo-side span{font-size:9.5px}
+  .mo-week{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
   .mbar{position:absolute;height:21px;margin:0;z-index:2}
   .mc{border-right:var(--lw) solid var(--line2);border-bottom:var(--lw) solid var(--line2);padding:3px 0;height:var(--morow);overflow:hidden;cursor:pointer;background:var(--panel)}
   .mc.alt{background:var(--alt)}
@@ -195,7 +198,6 @@
   .ag-more{display:block;margin:14px auto}
   .wn{font-size:10px;color:var(--muted)}
   .wk-head .wn{padding-top:12px;text-align:right;padding-right:4px}
-  .mc .wnl{position:absolute;right:3px;top:2px;z-index:3;font-size:10px;line-height:1;padding:2px 4px;border-radius:8px;background:var(--line2);color:var(--muted);pointer-events:none}
   .mc{position:relative}
   .pbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
   .pchip{display:inline-flex;align-items:center;border:1px solid var(--pc, var(--line));border-radius:14px;overflow:hidden}
@@ -1019,7 +1021,7 @@ function renderMonth(){
   const bars = evs.filter(isBar), singles = evs.filter(e => !isBar(e));
   const cap = Math.max(1, Math.floor((rowPx() - 24) / 21));
 
-  let h = `<div class="mo-head">${wkLabels().map(x=>`<div class="${x===6?'sa':x===0?'su':''}">${DOW[x]}</div>`).join('')}</div><div class="mo-grid" id="moScroll">`;
+  let h = `<div class="mo-head"><div></div>${wkLabels().map(x=>`<div class="${x===6?'sa':x===0?'su':''}">${DOW[x]}</div>`).join('')}</div><div class="mo-grid" id="moScroll">`;
   for (let w=0; w<cells/7; w++){
     const ws = addDays(gs, w*7), we = addDays(ws, 7);
     // この週にかかる帯を段に詰める
@@ -1032,7 +1034,8 @@ function renderMonth(){
     const L = Math.min(lanes.length, cap) ;
     const hiddenBar = [0,0,0,0,0,0,0];
     wb.forEach(x => { if (!shownBars.includes(x)) for (let k=x.s;k<x.en;k++) hiddenBar[k]++; });
-    h += `<div class="mo-week">`;
+    const mid = addDays(ws, 3); // その週の中日の月を左端に表示
+    h += `<div class="mo-row"><div class="mo-side ${mid.getMonth()%2?'alt':''}"><b>${mid.getMonth()+1}月</b>${state.settings.weekNum ? `<span>W${weekNo(ws)}</span>` : ''}</div><div class="mo-week">`;
     for (let k=0;k<7;k++){
       const d = addDays(ws,k), dn = addDays(d,1);
       const list = singles.filter(e => evStart(e) < dn && evEnd(e) > d);
@@ -1041,7 +1044,7 @@ function renderMonth(){
       const MAX = (list.length + extra > avail) ? Math.max(0, avail - 1) : list.length;
       const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
       const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
-      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${rkHtml(d)}${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}${k===0 && state.settings.weekNum ? `<span class="wnl">W${weekNo(ws)}</span>` : ''}<div style="height:${L*21}px"></div>`;
+      h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${rkHtml(d)}${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}<div style="height:${L*21}px"></div>`;
       list.slice(0,MAX).forEach(e => {
         const dn2 = isDone(e) ? 'done' : '';
         if (e.allDay) h += `<div class="chip solid ${dn2}" style="${styleFor(e)}" data-ev="${esc(keyOf(e))}" title="${esc(e.title)}">${ckHtml(e)}${esc(e.title)}</div>`;
