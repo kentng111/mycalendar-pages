@@ -210,7 +210,12 @@
   .srbar select{padding:5px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text);max-width:48%}
   .ev,.ev *,.mc .chip,.mbar{-webkit-touch-callout:none}
   .mc .chip,.mbar{user-select:none;-webkit-user-select:none}
-  .ev.lp{box-shadow:0 0 0 2px var(--accent)}
+  .allday .chip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  /* 長押しでつかんだとき：少し浮かせて、つかめたことが分かるように（iPhoneは振動しないため） */
+  .ev.lp{box-shadow:0 0 0 2px var(--accent),0 6px 16px rgba(0,0,0,.28);z-index:21;animation:lpPop .18s ease-out}
+  @keyframes lpPop{0%{filter:brightness(1)}50%{filter:brightness(1.15)}100%{filter:brightness(1)}}
+  #dropHint{position:fixed;z-index:35;pointer-events:none;display:none;box-sizing:border-box;border:2px dashed var(--accent);border-radius:var(--rad);
+    background:rgba(127,127,127,.12);font-size:11px;font-weight:600;color:var(--text);padding:1px 4px;overflow:hidden;white-space:nowrap}
 
   /* 確認ダイアログ（alert / confirm / prompt の代わり） */
   #dlgBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:90}
@@ -225,7 +230,7 @@
   #toast button{border:none;background:none;color:#8fc1ff;font-weight:600;padding:4px 6px}
   /* 月表示のドラッグ */
   .mc.drop{box-shadow:inset 0 0 0 2px var(--accent)}
-  .mdrag{position:fixed;z-index:40;pointer-events:none;opacity:.9;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:180px}
+  .mdrag{position:fixed;z-index:40;pointer-events:none;opacity:.92;box-shadow:0 0 0 2px var(--accent),0 6px 16px rgba(0,0,0,.3);max-width:180px;animation:lpPop .18s ease-out}
   /* 六曜 */
   .rk{font-size:9.5px;color:var(--muted);margin-left:2px}
   .rk.good{color:var(--sun)}
@@ -1532,11 +1537,13 @@ window.addEventListener('pagehide', flushDeletes);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDeletes(); });
 
 /* ---- 移動（ドラッグ）。保存後に「元に戻す」ができる ---- */
-async function moveEvent(ev, s, en){
-  const prev = { start: ev.start, end: ev.end };
-  const fmt = d => ev.allDay ? ymd(d) : toISO(d);
-  const upd = Object.assign({}, ev, { originalCalendarId: ev.calendarId, start: fmt(s), end: fmt(en), reminders: undefined, scope: 'this' });
-  Object.assign(ev, { start: upd.start, end: upd.end }); // 先に画面へ反映
+// allDay を渡すと、終日 ⇔ 時間の予定 の切り替えもする
+async function moveEvent(ev, s, en, allDay){
+  if (allDay === undefined) allDay = !!ev.allDay;
+  const prev = { start: ev.start, end: ev.end, allDay: !!ev.allDay };
+  const fmt = d => allDay ? ymd(d) : toISO(d);
+  const upd = Object.assign({}, ev, { originalCalendarId: ev.calendarId, start: fmt(s), end: fmt(en), allDay, reminders: undefined, scope: 'this' });
+  Object.assign(ev, { start: upd.start, end: upd.end, allDay }); // 先に画面へ反映
   render(); setStatus('保存中…');
   try{
     await call('updateEvent', upd);
@@ -1727,6 +1734,51 @@ async function runSearch(){
 
 /* ========== ドラッグで移動・長さ変更（マウス／タッチは長押し） ========== */
 let drag = null, justDragged = false, noSwipe = false;
+// ドラッグのあとのクリックを打ち消す（タッチでは click が来ないことがあるので、少しの間だけ有効）
+function markDragged(){ justDragged = true; setTimeout(() => { justDragged = false; }, 350); }
+
+// ドラッグ中に上下の端へ近づいたら自動でスクロールする
+// maxV：いちばん端にいるときの速さ（1秒あたりの px）
+const autoSc = { el:null, x:0, y:0, raf:0, onTick:null, above:false, maxV:600, t:0, acc:0 };
+function autoScrollTo(el, x, y, onTick, above, maxV){
+  Object.assign(autoSc, { el, x, y, onTick, above: !!above, maxV: maxV || 600 });
+  if (!autoSc.raf){ autoSc.t = 0; autoSc.acc = 0; autoSc.raf = requestAnimationFrame(autoScrollStep); }
+}
+function autoScrollStop(){ if (autoSc.raf) cancelAnimationFrame(autoSc.raf); autoSc.raf = 0; autoSc.el = null; autoSc.onTick = null; }
+function autoScrollStep(now){
+  autoSc.raf = 0;
+  const el = autoSc.el; if (!el || !el.isConnected) return;
+  const r = el.getBoundingClientRect(), edge = Math.min(56, r.height / 5), y = autoSc.y;
+  let k = 0; // -1〜1（端に近いほど速い）
+  if (y < r.top + edge && (autoSc.above || y >= r.top)) k = -Math.min(1, (r.top + edge - y) / edge);
+  else if (y > r.bottom - edge) k = Math.min(1, (y - (r.bottom - edge)) / edge);
+  if (!k) return;
+  const dt = autoSc.t ? Math.min(50, now - autoSc.t) : 16; autoSc.t = now;
+  autoSc.acc += k * k * Math.sign(k) * autoSc.maxV * dt / 1000 + Math.sign(k) * 0.5;
+  const step = Math.trunc(autoSc.acc); autoSc.acc -= step;
+  const before = el.scrollTop; el.scrollTop += step;
+  if (el.scrollTop !== before && autoSc.onTick) autoSc.onTick();
+  autoSc.raf = requestAnimationFrame(autoScrollStep);
+}
+
+// 落とす先の目印（点線の枠）
+function hintShow(left, top, width, height, text){
+  let h = document.getElementById('dropHint');
+  if (!h){ h = document.createElement('div'); h.id = 'dropHint'; document.body.appendChild(h); }
+  Object.assign(h.style, { display:'block', left:left+'px', top:top+'px', width:Math.max(8, width)+'px', height:Math.max(8, height)+'px' });
+  h.textContent = text || '';
+}
+function hintHide(){ const h = document.getElementById('dropHint'); if (h) h.style.display = 'none'; }
+// 終日欄の a〜b-1 列目に目印を出す
+function allDayHint(rects, a, b, text){
+  const g = document.querySelector('#view .allday .grid'); if (!g) return;
+  a = Math.max(0, a); b = Math.min(rects.length, b);
+  if (b <= a){ hintHide(); return; }
+  const r = g.getBoundingClientRect();
+  hintShow(rects[a].left + 1, r.top + 1, rects[b-1].right - rects[a].left - 3, Math.max(21, r.height - 2), text);
+}
+const fmtMin = m => `${pad(Math.floor(m/60) % 24)}:${pad(m % 60)}`;
+
 document.addEventListener('pointerdown', e => {
   const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
   if (!touch && e.button !== 0) return;
@@ -1739,13 +1791,15 @@ document.addEventListener('pointerdown', e => {
   const cols = [...document.querySelectorAll('#wkBody .col')].map(c => c.getBoundingClientRect());
   const r = el.getBoundingClientRect();
   const resize = e.target.classList.contains('rs') || (touch && r.bottom - e.clientY < 14);
+  const body = document.getElementById('wkBody');
   drag = { el, ev, x0:e.clientX, y0:e.clientY, mode: resize ? 'resize' : 'move', cols, src: [...col.parentNode.querySelectorAll('.col')].indexOf(col),
+           days: [...document.querySelectorAll('#wkBody .col')].map(c => c.dataset.day), body, sc0: body.scrollTop, toAll: false,
            h0: el.offsetHeight, moved:false, dMin:0, dDay:0, touch, pending: touch, lx:e.clientX, ly:e.clientY };
   if (touch){
     // 長押しで移動モードに入る（それまでは通常のスクロール）
     drag.timer = setTimeout(() => {
       if (!drag || !drag.pending) return;
-      drag.pending = false; drag.x0 = drag.lx; drag.y0 = drag.ly; noSwipe = true;
+      drag.pending = false; drag.x0 = drag.lx; drag.y0 = drag.ly; drag.sc0 = drag.body.scrollTop; noSwipe = true;
       el.classList.add('lp'); if (navigator.vibrate) navigator.vibrate(15);
     }, 450);
   }
@@ -1760,48 +1814,151 @@ document.addEventListener('pointermove', e => {
   if (!drag) return;
   drag.lx = e.clientX; drag.ly = e.clientY;
   if (drag.pending){
-    if (Math.abs(e.clientX - drag.x0) > 8 || Math.abs(e.clientY - drag.y0) > 8){ clearTimeout(drag.timer); drag = null; }
+    if (Math.abs(e.clientX - drag.x0) > 8 || Math.abs(e.clientY - drag.y0) > 8){ clearTimeout(drag.timer); drag.el.classList.remove('lp'); drag = null; }
     return;
   }
-  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-  if (!drag.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-  drag.moved = true; drag.el.classList.add('dragging');
-  const hp = hourPx();
-  drag.dMin = Math.round((dy / hp * 60) / 15) * 15;
-  if (drag.mode === 'move'){
-    const to = state.view === 'day' ? drag.src : colIndexAt(drag.cols, e.clientX);
-    drag.dDay = to - drag.src;
-    drag.el.style.transform = `translate(${drag.cols[to].left - drag.cols[drag.src].left}px, ${drag.dMin/60*hp}px)`;
-    const ns = addDays(addMin(evStart(drag.ev), drag.dMin), drag.dDay);
-    drag.el.querySelector('.t').textContent = `${hm(ns)}–${hm(addMin(ns, (evEnd(drag.ev)-evStart(drag.ev))/6e4))}`;
-  } else {
-    const minDur = 15 - (evEnd(drag.ev)-evStart(drag.ev))/6e4;
-    drag.dMin = Math.max(drag.dMin, minDur);
-    drag.el.style.height = `${drag.h0 + drag.dMin/60*hp}px`;
-    drag.el.querySelector('.t').textContent = `${hm(evStart(drag.ev))}–${hm(addMin(evEnd(drag.ev), drag.dMin))}`;
-  }
+  dragUpdate();
+  if (drag.moved) autoScrollTo(drag.body, drag.lx, drag.ly, () => { if (drag) dragUpdate(); }, false, hourPx() * 5);
 });
+function dragUpdate(){
+  const d = drag, x = d.lx, y = d.ly;
+  const dx = x - d.x0, dy = y - d.y0 + (d.body.scrollTop - d.sc0);
+  if (!d.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+  d.moved = true; d.el.classList.add('dragging');
+  const hp = hourPx();
+  d.dMin = Math.round((dy / hp * 60) / 15) * 15;
+  d.toAll = false;
+  if (d.mode === 'move'){
+    const to = state.view === 'day' ? d.src : colIndexAt(d.cols, x);
+    d.dDay = to - d.src;
+    if (y < d.body.getBoundingClientRect().top){
+      // 終日欄の上に持っていった → 終日の予定にする
+      d.toAll = true; d.el.style.opacity = '.3';
+      allDayHint(d.cols, to, to + 1, '終日');
+      return;
+    }
+    d.el.style.opacity = ''; hintHide();
+    d.el.style.transform = `translate(${d.cols[to].left - d.cols[d.src].left}px, ${d.dMin/60*hp}px)`;
+    const ns = addDays(addMin(evStart(d.ev), d.dMin), d.dDay);
+    d.el.querySelector('.t').textContent = `${hm(ns)}–${hm(addMin(ns, (evEnd(d.ev)-evStart(d.ev))/6e4))}`;
+  } else {
+    const minDur = 15 - (evEnd(d.ev)-evStart(d.ev))/6e4;
+    d.dMin = Math.max(d.dMin, minDur);
+    d.el.style.height = `${d.h0 + d.dMin/60*hp}px`;
+    d.el.querySelector('.t').textContent = `${hm(evStart(d.ev))}–${hm(addMin(evEnd(d.ev), d.dMin))}`;
+  }
+}
 // 長押しで移動モードになったあとは、指の動きで画面がスクロールしないようにする
 document.addEventListener('touchmove', e => {
-  if ((drag && drag.touch && !drag.pending) || (mk && mk.touch && mk.active) || (md && md.touch && !md.pending)) e.preventDefault();
+  if ((drag && drag.touch && !drag.pending) || (mk && mk.touch && mk.active) || (md && md.touch && !md.pending) || (wd && wd.touch && !wd.pending)) e.preventDefault();
 }, { passive:false });
-document.addEventListener('contextmenu', e => { if ((drag && drag.touch) || (md && md.touch)) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if ((drag && drag.touch) || (md && md.touch) || (wd && wd.touch)) e.preventDefault(); });
 document.addEventListener('pointercancel', () => {
   if (!drag) return;
-  clearTimeout(drag.timer);
-  const was = drag.moved; drag = null; if (was) render();
+  clearTimeout(drag.timer); autoScrollStop(); hintHide();
+  const was = drag.moved; drag.el.classList.remove('lp'); drag = null; if (was) render();
 });
 document.addEventListener('pointerup', () => {
   if (!drag) return;
-  const d = drag; drag = null; clearTimeout(d.timer);
+  const d = drag; drag = null; clearTimeout(d.timer); autoScrollStop(); hintHide();
   if (d.pending){ return; }
-  if (!d.moved || (d.dMin === 0 && d.dDay === 0)) { if (d.moved) { justDragged = true; render(); } else d.el.classList.remove('lp'); return; }
-  justDragged = true;
+  if (d.toAll){
+    markDragged();
+    const day = parseYmd(d.days[d.src + d.dDay]);
+    moveEvent(d.ev, day, addDays(day, 1), true);
+    return;
+  }
+  if (!d.moved || (d.dMin === 0 && d.dDay === 0)) { if (d.moved) { markDragged(); render(); } else { d.el.classList.remove('lp'); if (d.touch) markDragged(); } return; }
+  markDragged();
   let s = evStart(d.ev), en = evEnd(d.ev);
   if (d.mode === 'move'){ s = addDays(addMin(s, d.dMin), d.dDay); en = addDays(addMin(en, d.dMin), d.dDay); }
   else en = addMin(en, d.dMin);
   moveEvent(d.ev, s, en);
 });
+
+/* ========== 週・日表示：終日欄の予定をドラッグ（別の日へ／時間の欄へ落とすと時間の予定に） ========== */
+let wd = null;
+document.addEventListener('pointerdown', e => {
+  if (state.modalOpen || (state.view !== 'week' && state.view !== 'day')) return;
+  const touch = e.pointerType !== 'mouse';
+  if (!touch && e.button !== 0) return;
+  const el = e.target.closest('#view .allday .chip[data-ev]');
+  if (!el || e.target.closest('[data-ck]')) return;
+  const ev = state.events.find(x => keyOf(x) === el.dataset.ev);
+  if (!ev || isTmp(ev) || !canWrite(calById(ev.calendarId))) return;
+  const cols = [...document.querySelectorAll('#wkBody .col')];
+  if (!cols.length) return;
+  const src = state.view === 'day' ? 0 : colIndexAt(cols.map(c => c.getBoundingClientRect()), e.clientX);
+  wd = { el, ev, cols, src, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, touch, pending: touch, active: false, ghost: null, target: null };
+  if (touch) wd.timer = setTimeout(() => {
+    if (!wd || !wd.pending) return;
+    wd.pending = false; wdStart(); if (navigator.vibrate) navigator.vibrate(15);
+  }, 450);
+});
+function wdStart(){
+  wd.active = true; noSwipe = true;
+  wd.ghost = wd.el.cloneNode(true);
+  wd.ghost.classList.add('mdrag');
+  wd.ghost.style.cssText += ';position:fixed;width:auto;height:21px;margin:0;grid-column:auto;grid-row:auto';
+  document.body.appendChild(wd.ghost);
+  wd.el.style.opacity = '.35';
+  wdOver();
+}
+function wdOver(){
+  const x = wd.lx, y = wd.ly, ev = wd.ev;
+  wd.ghost.style.left = (x + 8) + 'px'; wd.ghost.style.top = (y - 10) + 'px';
+  const rects = wd.cols.map(c => c.getBoundingClientRect());
+  const to = state.view === 'day' ? 0 : colIndexAt(rects, x);
+  const body = document.getElementById('wkBody'), br = body.getBoundingClientRect();
+  wd.target = null;
+  if (y >= br.top){
+    autoScrollTo(body, x, y, () => { if (wd && wd.active) wdOver(); }, false, hourPx() * 5);
+    if (!ev.allDay){ hintHide(); return; } // 何日にもまたがる時間の予定は、終日欄の中で日をずらすだけ
+    // 時間の欄 → その時刻から1時間の予定にする
+    const [hS, hE] = hourRange(), hp = hourPx();
+    const min = Math.max(hS*60, Math.min(hE*60 - 60, Math.floor((hS*60 + (y - rects[to].top) / hp * 60) / 15) * 15));
+    hintShow(rects[to].left + 1, rects[to].top + (min/60 - hS) * hp, rects[to].width - 3, hp - 2, `${fmtMin(min)}–${fmtMin(min + 60)}`);
+    wd.target = { day: wd.cols[to].dataset.day, min };
+    return;
+  }
+  autoScrollStop();
+  // 終日欄の中 → 日をずらす（何日にもまたがる予定は、つかんだ日を基準にずらす）
+  const delta = to - wd.src;
+  const d0 = parseYmd(wd.cols[0].dataset.day);
+  const sIdx = Math.round((startOfDay(evStart(ev)) - d0) / 864e5);
+  const span = Math.max(1, Math.ceil((evEnd(ev) - startOfDay(evStart(ev))) / 864e5 - 1e-6));
+  allDayHint(rects, sIdx + delta, sIdx + delta + span);
+  wd.target = { delta };
+}
+function wdEnd(){
+  if (!wd) return;
+  clearTimeout(wd.timer); autoScrollStop(); hintHide();
+  if (wd.ghost) wd.ghost.remove();
+  if (wd.el) wd.el.style.opacity = '';
+  wd = null;
+}
+document.addEventListener('pointermove', e => {
+  if (!wd) return;
+  wd.lx = e.clientX; wd.ly = e.clientY;
+  if (wd.pending){ if (Math.abs(e.clientX - wd.x0) > 8 || Math.abs(e.clientY - wd.y0) > 8) wdEnd(); return; }
+  if (!wd.active){ if (Math.abs(e.clientX - wd.x0) > 5 || Math.abs(e.clientY - wd.y0) > 5) wdStart(); return; }
+  wdOver();
+});
+document.addEventListener('pointerup', () => {
+  if (!wd) return;
+  const w = wd, was = w.active, t = w.target;
+  wdEnd();
+  if (!was){ if (w.touch && !w.pending) markDragged(); return; }
+  markDragged();
+  if (!t) return;
+  if (t.day){
+    const st = parseYmd(t.day); st.setMinutes(t.min);
+    moveEvent(w.ev, st, addMin(st, 60), false);
+  } else if (t.delta){
+    moveEvent(w.ev, addDays(evStart(w.ev), t.delta), addDays(evEnd(w.ev), t.delta));
+  }
+});
+document.addEventListener('pointercancel', wdEnd);
 
 /* ========== 月表示：予定をドラッグして別の日へ移動（マウス／タッチは長押し） ========== */
 let md = null;
@@ -1840,10 +1997,12 @@ function mdOver(x, y){
   if (md.target && md.target !== cell) md.target.classList.remove('drop');
   md.target = cell; if (cell) cell.classList.add('drop');
   md.ghost.style.left = (x + 8) + 'px'; md.ghost.style.top = (y - 10) + 'px';
+  const g = document.getElementById('moScroll');
+  if (g) autoScrollTo(g, x, y, () => { if (md && md.active) mdOver(autoSc.x, autoSc.y); }, true, Math.max(150, rowPx() * 2.5));
 }
 function mdEnd(){
   if (!md) return;
-  clearTimeout(md.timer);
+  clearTimeout(md.timer); autoScrollStop();
   if (md.ghost) md.ghost.remove();
   if (md.target) md.target.classList.remove('drop');
   if (md.el) md.el.style.opacity = '';
@@ -1861,7 +2020,7 @@ document.addEventListener('pointerup', () => {
   const was = m.active;
   mdEnd();
   if (!was) return;
-  justDragged = true; setTimeout(() => { justDragged = false; }, 120);
+  markDragged();
   if (!to || to === m.src) return;
   const days = Math.round((parseYmd(to) - parseYmd(m.src)) / 864e5);
   moveEvent(m.ev, addDays(evStart(m.ev), days), addDays(evEnd(m.ev), days));
@@ -2291,7 +2450,7 @@ viewEl.addEventListener('touchend', e => {
 ['gesturestart','gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 
 // 自動更新：5分ごと、または画面に戻ってきたとき
-setInterval(() => { if (!state.modalOpen && !drag) load({quiet:true}); }, 5*60*1000);
+setInterval(() => { if (!state.modalOpen && !drag && !md && !wd && !mk) load({quiet:true}); }, 5*60*1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && awaitingAuth){ awaitingAuth = false; reloadCalendars().catch(() => setStatus('読み込みエラー')); return; }
   if (document.visibilityState === 'visible' && Date.now() - lastLoad > 60*1000 && !state.modalOpen) load({quiet:true});
