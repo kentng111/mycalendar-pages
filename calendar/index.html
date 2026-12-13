@@ -159,6 +159,36 @@
   .btn.danger{color:#c0392b}
   .spacer{flex:1}
   a.glink{font-size:11px;color:var(--accent)}
+  /* 予定の編集画面（色つきの区画に分けて、横長画面では2列） */
+  #modal.ed{width:min(820px,96vw);padding:0;display:flex;flex-direction:column;overflow:hidden}
+  .ed-head{--ec:var(--accent);padding:12px 16px 12px;border-top:6px solid var(--ec);background:color-mix(in srgb, var(--ec) 10%, var(--panel))}
+  .ed-head h2{margin:0 0 6px!important;font-size:12px!important;color:var(--muted);font-weight:normal}
+  .ed-head #fTitle{width:100%;font:inherit;font-size:17px;font-weight:600;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+  .ed-head #fTitle:focus{outline:2px solid var(--ec);outline-offset:-1px}
+  .ed-head .note{margin:6px 0 0}
+  .ed-body{padding:12px 16px;overflow:auto;flex:1;display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:760px){ .ed-body{grid-template-columns:1fr 1fr;align-items:stretch} .ed-col.memo{display:flex;flex-direction:column} .ed-col.memo .sec{flex:1;display:flex;flex-direction:column} .ed-col.memo textarea{flex:1} }
+  .ed-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .sec{--sc:#888;border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:8px;padding:8px 10px;background:color-mix(in srgb, var(--sc) 5%, var(--panel))}
+  .sec-t{font-size:11px;font-weight:600;color:var(--sc);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .sec-t .r{margin-left:auto;font-weight:normal}
+  .sec.when{--sc:#2f6db5} .sec.rem{--sc:#c07a12} .sec.place{--sc:#2e8b57} .sec.memo{--sc:#7a5cb8}
+  html[data-theme=dark] .sec.when{--sc:#7fb2f0} html[data-theme=dark] .sec.rem{--sc:#e0a445} html[data-theme=dark] .sec.place{--sc:#6cc495} html[data-theme=dark] .sec.memo{--sc:#b39ae6}
+  .sec .f{margin-bottom:6px}.sec .f:last-child{margin-bottom:0}
+  .dt{display:grid;grid-template-columns:34px 1.25fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
+  .dt > span{font-size:11px;color:var(--muted)}
+  .dt input{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+  html[data-theme=dark] .dt input{background:#26282e;color:var(--text)}
+  .calrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .calrow select{flex:1;min-width:0}
+  .calrow .cdot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ec,var(--accent))}
+  .calrow label{white-space:nowrap;font-size:12px;display:flex;align-items:center;gap:4px}
+  .sec.memo textarea{min-height:220px;line-height:1.55}
+  #modal.ed textarea,#modal.ed #fAtt,#modal.ed .calrow select{background:#fff;color:var(--text);padding:6px 7px;border:1px solid var(--line);border-radius:6px;font:inherit}
+  html[data-theme=dark] #modal.ed textarea,html[data-theme=dark] #modal.ed #fAtt,html[data-theme=dark] #modal.ed .calrow select,html[data-theme=dark] .ed-head #fTitle{background:#26282e}
+  details.att > summary{cursor:pointer;font-size:11px;color:var(--muted);padding:2px 0;list-style-position:inside}
+  details.att[open] > summary{margin-bottom:4px}
+  #modal.ed .actions{margin:0;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
   .sr{display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line2);cursor:pointer;align-items:baseline}
   .sr:hover{background:#f6f5f2}
   .sr .sd{width:96px;flex:none;font-size:11.5px;color:var(--muted)}
@@ -1334,45 +1364,51 @@ function openEditor(ev){
   const dups = (state.dups.get(keyOf(ev)) || []).map(id => (calById(id) || {}).name).filter(Boolean);
 
   const m = document.getElementById('modal');
+  const nAtt = (ev.attendees||[]).length;
+  m.classList.add('ed');
   m.innerHTML = `
-    <h2>${!isNew && canCheck(ev) ? `<span class="ck ${isDone(ev)?'on':''}" data-ck="${esc(keyOf(ev))}" style="color:${colorFor(ev)};width:16px;height:16px"></span>` : ''}
-      ${isNew ? '新しい予定' : (ro ? '予定（閲覧のみ）' : '予定を編集')}</h2>
-    <div class="hint" id="doneInfo" style="margin:-6px 0 8px">${esc(isNew ? '' : doneText(keyOf(ev)))}</div>
-    ${ev.recurring ? `<div class="note">繰り返し予定です。${ro ? '' : '保存・削除のときに、この回だけか、これ以降・すべてかを選べます。'}</div>` : ''}
-    ${dups.length ? `<div class="note">次のカレンダーにも入っています：${esc(dups.join('、'))}</div>` : ''}
-    <div class="f"><label>タイトル</label><input type="text" id="fTitle" value="${esc(ev.title||'')}" ${dis}></div>
-    <div class="f"><label>カレンダー</label>
-      <select id="fCal" ${dis}>
-        ${(ro ? [cal] : writable).map(c => `<option value="${esc(c.id)}" ${c.id===ev.calendarId?'selected':''}>${esc(c.name)}</option>`).join('')}
-      </select></div>
-    <div class="f"><label style="display:inline"><input type="checkbox" id="fAllDay" ${ev.allDay?'checked':''} ${dis}> 終日</label></div>
-    <div class="row2">
-      <div class="f"><label>開始日</label><input type="date" id="fSD" value="${ymd(s)}" ${dis}></div>
-      <div class="f tm"><label>開始時刻</label><input type="time" id="fST" value="${hm(s)}" step="300" ${dis}></div>
+    <div class="ed-head" id="fHead" style="--ec:${colorFor(ev)}">
+      <h2>${!isNew && canCheck(ev) ? `<span class="ck ${isDone(ev)?'on':''}" data-ck="${esc(keyOf(ev))}" style="color:${colorFor(ev)};width:16px;height:16px"></span>` : ''}
+        ${isNew ? '新しい予定' : (ro ? '予定（閲覧のみ）' : '予定を編集')}
+        <span class="hint" id="doneInfo">${esc(isNew ? '' : doneText(keyOf(ev)))}</span></h2>
+      <input type="text" id="fTitle" value="${esc(ev.title||'')}" placeholder="タイトル" ${dis}>
+      ${ev.recurring ? `<div class="note">繰り返し予定です。${ro ? '' : '保存・削除のときに、この回だけか、これ以降・すべてかを選べます。'}</div>` : ''}
+      ${dups.length ? `<div class="note">次のカレンダーにも入っています：${esc(dups.join('、'))}</div>` : ''}
     </div>
-    <div class="row2">
-      <div class="f"><label>終了日</label><input type="date" id="fED" value="${ymd(endDisp)}" ${dis}></div>
-      <div class="f tm"><label>終了時刻</label><input type="time" id="fET" value="${hm(e)}" step="300" ${dis}></div>
+    <div class="ed-body">
+      <div class="ed-col">
+        <div class="sec when"><div class="sec-t">日時</div>
+          <div class="calrow"><span class="cdot" id="fDot"></span>
+            <select id="fCal" ${dis}>
+              ${(ro ? [cal] : writable).map(c => `<option value="${esc(c.id)}" ${c.id===ev.calendarId?'selected':''}>${esc(c.name)}</option>`).join('')}
+            </select>
+            <label><input type="checkbox" id="fAllDay" ${ev.allDay?'checked':''} ${dis}> 終日</label></div>
+          <div class="dt"><span>開始</span><input type="date" id="fSD" value="${ymd(s)}" ${dis}><input class="tm" type="time" id="fST" value="${hm(s)}" step="300" ${dis}></div>
+          <div class="dt"><span>終了</span><input type="date" id="fED" value="${ymd(endDisp)}" ${dis}><input class="tm" type="time" id="fET" value="${hm(e)}" step="300" ${dis}></div>
+          ${showRep ? `<div class="f" id="fRepBox"><div class="dt" style="margin:0"><span>繰返</span><select id="fRep" style="grid-column:2 / 4"></select></div>
+            <div class="row2" id="fEndRow" style="margin-top:6px;padding-left:40px"><select id="fEnd"><option value="never">終了日なし</option><option value="until">終了日を指定</option><option value="count">回数を指定</option></select>
+              <input type="date" id="fUntil"><input type="number" id="fCount" min="1" max="999"></div></div>` : ''}
+        </div>
+        <div class="sec rem"><div class="sec-t">通知</div>
+          ${ro ? `<div class="hint">${rem.useDefault ? 'カレンダーの既定' : (rem.minutes.length ? rem.minutes.map(x=>labelMin(x,ev.allDay)).join('、') : 'なし')}</div>` : `
+          <label class="opt" style="padding:0 0 5px"><input type="checkbox" id="fRemDef" ${rem.useDefault?'checked':''}> カレンダーの既定<span class="hint" id="fRemDefHint"></span></label>
+          <div id="fRemBox"></div>`}
+        </div>
+        <div class="sec place"><div class="sec-t">場所・参加者</div>
+          <div class="f"><input type="text" id="fLoc" value="${esc(ev.location||'')}" placeholder="場所" ${dis}></div>
+          <details class="att" ${nAtt ? 'open' : ''}><summary>参加者${nAtt ? `（${nAtt}人）` : '（なし）'}</summary>
+            <input type="text" id="fAtt" value="${esc(attEmails(ev).join(', '))}" placeholder="メールアドレスをカンマ区切り" ${dis} style="width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;font:inherit">
+            ${nAtt ? `<div class="hint" style="margin-top:4px">${ev.attendees.map(a => `${ATT_MARK[a.status]||'？'} ${esc(a.name || a.email)}${a.organizer?'（主催）':''}`).join('　')}</div>` : ''}
+            ${ro ? '' : '<label class="opt" style="padding:4px 0 0" id="fNotifyRow"><input type="checkbox" id="fNotify"> 参加者の変更を招待メールで知らせる</label>'}
+          </details>
+        </div>
+      </div>
+      <div class="ed-col memo">
+        <div class="sec memo"><div class="sec-t">メモ${ev.htmlLink ? `<a class="glink r" href="${esc(ev.htmlLink)}" target="_blank">Googleカレンダーで開く</a>` : ''}</div>
+          <textarea id="fDesc" placeholder="メモ・URLなど" ${dis} style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;resize:vertical">${esc(ev.description||'')}</textarea>
+          <div id="fLinks" style="margin-top:6px"></div></div>
+      </div>
     </div>
-    ${showRep ? `<div class="f" id="fRepBox"><label>繰り返し</label><select id="fRep"></select>
-      <div class="row2" id="fEndRow" style="margin-top:6px"><select id="fEnd"><option value="never">終了日なし</option><option value="until">終了日を指定</option><option value="count">回数を指定</option></select>
-        <input type="date" id="fUntil"><input type="number" id="fCount" min="1" max="999"></div></div>` : ''}
-    <div class="f"><label>通知</label>
-      ${ro ? `<div class="hint">${rem.useDefault ? 'カレンダーの既定' : (rem.minutes.length ? rem.minutes.map(x=>labelMin(x,ev.allDay)).join('、') : 'なし')}</div>` : `
-      <label class="opt" style="padding:0 0 5px"><input type="checkbox" id="fRemDef" ${rem.useDefault?'checked':''}> カレンダーの既定の通知<span class="hint" id="fRemDefHint"></span></label>
-      <div id="fRemBox"></div>`}
-    </div>
-    <div class="f"><label>場所</label><input type="text" id="fLoc" value="${esc(ev.location||'')}" ${dis}></div>
-    <div class="f"><label>Google Meet</label>${ev.meet
-        ? `<a class="glink" style="font-size:12px" href="${esc(ev.meet)}" target="_blank" rel="noopener">会議に参加：${esc(ev.meet.replace(/^https?:\/\//,''))}</a>`
-        : (ro ? '<div class="hint">なし</div>' : '<label class="opt" style="padding:0"><input type="checkbox" id="fMeet"> Google Meet の会議を追加</label>')}</div>
-    <div class="f"><label>参加者（メールアドレスをカンマ区切り）</label>
-      <input type="text" id="fAtt" value="${esc(attEmails(ev).join(', '))}" placeholder="例：a@example.com, b@example.com" ${dis}>
-      ${(ev.attendees||[]).length ? `<div class="hint" style="margin-top:4px">${ev.attendees.map(a => `${ATT_MARK[a.status]||'？'} ${esc(a.name || a.email)}${a.organizer?'（主催）':''}`).join('　')}</div>` : ''}
-      ${ro ? '' : '<label class="opt" style="padding:4px 0 0" id="fNotifyRow"><input type="checkbox" id="fNotify"> 参加者の変更を招待メールで知らせる</label>'}
-    </div>
-    <div class="f"><label>メモ</label><textarea id="fDesc" ${dis}>${esc(ev.description||'')}</textarea><div id="fLinks" style="margin-top:6px"></div></div>
-    ${ev.htmlLink ? `<a class="glink" href="${esc(ev.htmlLink)}" target="_blank">Googleカレンダーで開く</a>` : ''}
     <div class="actions">
       ${!isNew && !ro ? '<button class="btn danger" id="fDel">削除</button>' : ''}
       ${!isNew ? '<button class="btn" id="fDup">複製</button>' : ''}
@@ -1383,6 +1419,13 @@ function openEditor(ev){
 
   const $ = id => document.getElementById(id);
   const fSD = $('fSD'), fST = $('fST'), fED = $('fED'), fET = $('fET');
+  // 上の帯と丸の色を、選んでいるカレンダーの色に合わせる
+  const paintCal = () => {
+    const id = $('fCal').value;
+    $('fDot').style.background = calColor(id);
+    $('fHead').style.setProperty('--ec', colorFor(Object.assign({}, ev, { calendarId: id, title: $('fTitle').value || '' })));
+  };
+  paintCal();
 
   // 通知UI
   const drawRem = () => {
@@ -1405,7 +1448,7 @@ function openEditor(ev){
       if (!rem.useDefault && !rem.minutes.length) rem.minutes = [$('fAllDay').checked ? 900 : 10];
       drawRem();
     };
-    $('fCal').onchange = drawRem;
+    $('fCal').onchange = () => { drawRem(); paintCal(); };
   }
 
   // 繰り返しUI
@@ -1697,6 +1740,7 @@ async function runSearch(){
     let list = res.events;
     if (srState.undone) list = list.filter(e => !dn.has(keyOf(e)) && canCheck(e));
     const m = document.getElementById('modal');
+    m.classList.remove('ed');
     m.innerHTML = `<h2>検索${srState.q ? `（${list.length}件）` : ''}</h2>
       <div class="srbar"><input type="text" id="srQ" value="${esc(srState.q)}">
         <select id="srCal"><option value="">すべてのカレンダー</option>${state.calendars.filter(c => !c.holiday && !c.error).map(c => `<option value="${esc(c.id)}" ${c.id===srState.cal?'selected':''}>${esc(c.name)}${c.acct ? '（' + esc(c.acct) + '）' : ''}</option>`).join('')}</select>
