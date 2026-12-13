@@ -179,6 +179,13 @@
   .dt > span{font-size:11px;color:var(--muted)}
   .dt input{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
   html[data-theme=dark] .dt input{background:#26282e;color:var(--text)}
+  /* iPhone の日付・時刻欄は最小幅があってはみ出すので、縮められるようにする。日付は自前の表示を見せ、上に透明な入力欄を重ねる */
+  .dt > *{min-width:0}
+  .dt input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;height:32px;text-align:center}
+  .dbox{position:relative;display:block;height:32px;line-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;white-space:nowrap;overflow:hidden;cursor:pointer}
+  .dbox:focus-within{outline:2px solid var(--sc);outline-offset:-1px}
+  .dt .dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+  html[data-theme=dark] .dbox{background:#26282e}
   .calrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
   .calrow select{flex:1;min-width:0}
   .calrow .cdot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--ec,var(--accent))}
@@ -1383,8 +1390,8 @@ function openEditor(ev){
               ${(ro ? [cal] : writable).map(c => `<option value="${esc(c.id)}" ${c.id===ev.calendarId?'selected':''}>${esc(c.name)}</option>`).join('')}
             </select>
             <label><input type="checkbox" id="fAllDay" ${ev.allDay?'checked':''} ${dis}> 終日</label></div>
-          <div class="dt"><span>開始</span><input type="date" id="fSD" value="${ymd(s)}" ${dis}><input class="tm" type="time" id="fST" value="${hm(s)}" step="300" ${dis}></div>
-          <div class="dt"><span>終了</span><input type="date" id="fED" value="${ymd(endDisp)}" ${dis}><input class="tm" type="time" id="fET" value="${hm(e)}" step="300" ${dis}></div>
+          <div class="dt"><span>開始</span><label class="dbox"><span class="dlab"></span><input type="date" id="fSD" value="${ymd(s)}" ${dis}></label><input class="tm" type="time" id="fST" value="${hm(s)}" step="300" ${dis}></div>
+          <div class="dt"><span>終了</span><label class="dbox"><span class="dlab"></span><input type="date" id="fED" value="${ymd(endDisp)}" ${dis}></label><input class="tm" type="time" id="fET" value="${hm(e)}" step="300" ${dis}></div>
           ${showRep ? `<div class="f" id="fRepBox"><div class="dt" style="margin:0"><span>繰返</span><select id="fRep" style="grid-column:2 / 4"></select></div>
             <div class="row2" id="fEndRow" style="margin-top:6px;padding-left:40px"><select id="fEnd"><option value="never">終了日なし</option><option value="until">終了日を指定</option><option value="count">回数を指定</option></select>
               <input type="date" id="fUntil"><input type="number" id="fCount" min="1" max="999"></div></div>` : ''}
@@ -1520,6 +1527,20 @@ function openEditor(ev){
     ? (parseYmd(fED.value) - parseYmd(fSD.value)) + 864e5
     : new Date(`${fED.value}T${fET.value}`) - new Date(`${fSD.value}T${fST.value}`); };
   fED.onchange = updDur; fET.onchange = updDur;
+
+  // 日付は「2026-12-14(月)」の形で見せる（入力欄そのものは透明にして上に重ねている）
+  const drawDates = () => [fSD, fED].forEach(i => {
+    const d = i.value ? parseYmd(i.value) : null;
+    i.previousElementSibling.textContent = d ? `${i.value}(${'日月火水木金土'[d.getDay()]})` : '日付を選ぶ';
+  });
+  [fSD, fED].forEach(i => {
+    i.addEventListener('input', drawDates);
+    i.addEventListener('change', drawDates);
+    // PCのブラウザでは、欄のどこをクリックしてもカレンダーが開くようにする
+    i.addEventListener('click', () => { try { i.showPicker(); } catch (_) {} });
+  });
+  { const se = shiftEnd; fST.onchange = () => { se(); drawDates(); }; }
+  drawDates();
 
   drawLinks();
   let ltm; $('fDesc').addEventListener('input', () => { clearTimeout(ltm); ltm = setTimeout(drawLinks, 700); });
