@@ -788,8 +788,8 @@ function dedupe(list){
   });
   return out;
 }
-// 閲覧のみ（Google 側で書き込み権限がない）カレンダーと祝日にはチェックを出さない
-const canCheck = e => { const c = calById(e.calendarId); return !!c && !!c.writable && !c.holiday && !isTmp(e); };
+// 閲覧のみ（Google 側で書き込み権限がない）・ロック中のカレンダーと祝日にはチェックを出さない
+const canCheck = e => { const c = calById(e.calendarId); return canWrite(c) && !c.holiday && !isTmp(e); };
 // 六曜（設定：all / good＝大安・友引だけ / off）
 function rkName(d){
   const m = state.settings.rokuyo || 'all';
