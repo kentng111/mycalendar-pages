@@ -764,7 +764,7 @@ function frameOf(ev){
   return state.settings.frameOn ? (state.settings.frameColor || '#333333') : '';
 }
 const frameSt = ev => { const f = frameOf(ev); return f ? `box-shadow:inset 0 0 0 ${state.settings.frameWidth || 2}px ${f};` : ''; };
-const isDone = e => state.done.has(keyOf(e));
+const isDone = e => canCheck(e) && state.done.has(keyOf(e)); // チェックできない予定は完了扱いにしない
 const isTmp = e => String(e.id || '').startsWith('tmp:'); // 作成中（サーバーの返事待ち）の予定
 const visibleEvents = () => dedupe(state.events.filter(e =>
   !state.settings.hidden.includes(e.calendarId) && !(calById(e.calendarId) || {}).holiday && !(state.settings.hideDone && isDone(e))
@@ -788,7 +788,8 @@ function dedupe(list){
   });
   return out;
 }
-const canCheck = e => { const c = calById(e.calendarId); return !(c && c.holiday) && !isTmp(e); };
+// 閲覧のみ（Google 側で書き込み権限がない）カレンダーと祝日にはチェックを出さない
+const canCheck = e => { const c = calById(e.calendarId); return !!c && !!c.writable && !c.holiday && !isTmp(e); };
 // 六曜（設定：all / good＝大安・友引だけ / off）
 function rkName(d){
   const m = state.settings.rokuyo || 'all';
