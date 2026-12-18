@@ -140,6 +140,18 @@
   #login{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 26px;text-align:center;width:min(340px,90vw)}
   #login h2{margin:0 0 6px;font-size:18px}
   #login p{margin:0 0 16px;color:var(--muted)}
+  #login .loginx{margin-top:18px;font-size:12px;color:var(--muted)}
+  #login .loginx a{color:var(--muted)}
+  /* ヘルプ（PCだけ） */
+  #helpBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:60}
+  #helpPanel{height:auto;max-height:92vh}
+  #helpBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+  #helpBody section h4{margin:14px 0 6px;font-size:14px}
+  #helpBody ul{margin:0;padding-left:18px;line-height:1.7;font-size:13px}
+  #helpBody kbd{display:inline-block;min-width:1.4em;padding:0 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;font:12px/1.5 inherit;text-align:center;background:var(--bg)}
+  #helpFoot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  #helpFoot a{color:inherit}
+  #helpFoot code{word-break:break-all}
   #gbtn{display:flex;justify-content:center;min-height:44px}
   #loginMsg{color:#c0392b;margin-top:12px;font-size:12px;min-height:16px}
 
@@ -259,7 +271,7 @@
     background:rgba(127,127,127,.12);font-size:11px;font-weight:600;color:var(--text);padding:1px 4px;overflow:hidden;white-space:nowrap}
 
   /* 確認ダイアログ（alert / confirm / prompt の代わり） */
-  #dlgBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:90}
+  #dlgBg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:110}
   #dlg{background:var(--panel);color:var(--text);border-radius:12px;width:min(360px,90vw);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
   #dlg .msg{white-space:pre-wrap;line-height:1.6;margin-bottom:12px;word-break:break-word}
   #dlg input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--panel);color:var(--text);margin-bottom:6px}
@@ -322,6 +334,7 @@
     .seg button{padding:5px 6px}
     #toolbar .ib{padding:5px 5px !important}
     .nt{display:none}
+    .pcOnly{display:none !important}
     #presetChips{order:5;flex:0 0 100%;margin:2px 0 0;padding-bottom:2px}
     .wk-head .d .num{font-size:15px}
     .wk-head .d.today .num{width:24px;height:24px;line-height:24px}
@@ -355,6 +368,7 @@
       </div>
       <button class="btn primary" id="newBtn" title="予定を追加">＋<span class="nt"> 予定</span></button>
       <button class="btn ib" id="searchBtn" title="検索" aria-label="検索" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="btn ib pcOnly" id="helpBtn" title="使い方（?）" aria-label="使い方" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4.1"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg></button>
       <button class="btn ib" id="setBtn" title="設定" aria-label="設定" style="display:inline-flex;align-items:center;padding:5px 8px"><svg class="gear" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <span id="status"></span>
     </div>
@@ -432,19 +446,94 @@
     <div class="sgrp" data-g="memo" hidden>
     <h3>メモ</h3>
     <div class="hint">色・チェックはこのアプリにだけ保存され、Googleカレンダー側や他の人の表示は変わりません。<br>
-      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索／月表示で + − 行の高さ（Ctrl+ホイールも可）</div>
+      キー操作：← → 前後／t 今日／d 日・w 週・m 月・a 一覧／n 新規／/ 検索／? 使い方／月表示で + − 行の高さ（Ctrl+ホイールも可）<br>
+      <a href="guide.html" target="_blank" rel="noopener">導入ガイド（初めて使う人へ）</a></div>
     </div>
   </div></div>
 <div id="modalBg"><div id="modal"></div></div>
 <div id="dlgBg"><div id="dlg"></div></div>
 <div id="toast"><span id="toastMsg"></span><button id="toastBtn">元に戻す</button></div>
 <div id="miniBg"><div id="mini"></div></div>
-<div id="loginBg"><div id="login"><h2>MyCalendar</h2><p>Googleアカウントでログイン</p><div id="gbtn"></div><div id="loginMsg"></div></div></div>
+<div id="loginBg"><div id="login"><h2>MyCalendar</h2><p>Googleアカウントでログイン</p><div id="gbtn"></div><div id="loginMsg"></div>
+  <div class="loginx"><a href="#" id="apiChange">接続先を設定</a>　・　<a href="guide.html" target="_blank" rel="noopener">導入ガイド</a></div></div></div>
+<div id="helpBg"><div class="setp" id="helpPanel">
+  <div class="sethead"><b>使い方</b><button class="x" id="helpClose" title="閉じる（Esc）" style="font-size:20px">×</button></div>
+  <div id="helpBody">
+    <section><h4>画面の切り替え</h4><ul>
+      <li>右上の「日・週・月・一覧」で表示を切り替え</li>
+      <li>「‹ ›」で前後へ、「今日」で今日に戻る</li>
+      <li>カレンダーのアイコンで日付を選んで移動（月名を押すと月を選べる）</li>
+      <li>上のチップ（表示セット）で、表示するカレンダーの組み合わせを切り替え</li>
+    </ul></section>
+    <section><h4>予定を追加する</h4><ul>
+      <li>「＋ 予定」ボタン、または空いている時間をドラッグして時間帯を指定</li>
+      <li>週・日表示の「終日」欄の空きをクリックすると終日の予定</li>
+      <li>入れるカレンダー、繰り返し、通知、場所、メモ、参加者、Google Meet を指定できる</li>
+    </ul></section>
+    <section><h4>予定を変える</h4><ul>
+      <li>予定をクリックすると編集・削除・複製</li>
+      <li>ドラッグで別の時間・別の日へ移動、下の端をドラッグで長さを変える</li>
+      <li>月表示では予定を別の日へドラッグして移動</li>
+      <li>繰り返しの予定は「この予定のみ／これ以降すべて／すべて」から選ぶ</li>
+      <li>保存・移動・削除のあと、下に出る「元に戻す」で取り消せる（数秒間）</li>
+    </ul></section>
+    <section><h4>チェック（完了）</h4><ul>
+      <li>予定の □ を押すと完了の印。もう一度押すと外れる</li>
+      <li>印はこのアプリにだけ保存され、Googleカレンダーや他の人の表示は変わらない</li>
+      <li>見るだけのカレンダーの予定と祝日には □ が出ない</li>
+      <li>設定 →「全般」で、チェックした日時の表示を切り替えられる</li>
+    </ul></section>
+    <section><h4>見た目と表示セット</h4><ul>
+      <li>右上の歯車 → 設定</li>
+      <li>「表示セット」：表示するカレンダーを選んでセットとして保存</li>
+      <li>「色・外観」：カレンダーごと・件名の言葉ごとの色、テーマ（ライト／ダーク）</li>
+      <li>色の設定もこのアプリだけのもの。Googleカレンダーの色は変わらない</li>
+    </ul></section>
+    <section><h4>キー操作</h4><ul>
+      <li><kbd>←</kbd> <kbd>→</kbd> 前後へ　<kbd>t</kbd> 今日</li>
+      <li><kbd>d</kbd> 日　<kbd>w</kbd> 週　<kbd>m</kbd> 月　<kbd>a</kbd> 一覧</li>
+      <li><kbd>g</kbd> 日付へ移動　<kbd>n</kbd> 新しい予定　<kbd>/</kbd> 検索</li>
+      <li>月表示で <kbd>+</kbd> <kbd>−</kbd> 行の高さ（Ctrl＋ホイールも可）</li>
+      <li><kbd>?</kbd> この使い方を開く　<kbd>Esc</kbd> 閉じる</li>
+    </ul></section>
+    <section><h4>通知・その他</h4><ul>
+      <li>通知はGoogleカレンダーのリマインダーとして登録。スマホでは公式のGoogleカレンダーアプリで受け取る</li>
+      <li>5分ごと、また画面に戻ったときに自動で読み込み直す</li>
+      <li>虫めがねで検索（期間・カレンダー・未チェックだけで絞り込み）</li>
+    </ul></section>
+  </div>
+  <div id="helpFoot"><a href="guide.html" target="_blank" rel="noopener">導入ガイド（初めて使う人へ）</a><span>接続先：<code id="helpApi"></code></span><a href="#" id="helpApiChange">接続先を変更</a></div>
+</div></div>
 
 <script>
 /* ========== バックエンド呼び出し（GAS / デモ切り替え） ========== */
 // 画面は GitHub Pages、データは Apps Script のAPI（ログインしたときだけ答える）
-const API_URL = 'https://script.google.com/macros/s/AKfycbzZ3AUGcv-aPF7WsH-SoMOoDx6zahQexm6nKUOF6u3PH5Yfnq-1-MZ_0pr2jcICT4muqQ/exec';
+// 接続先（GASのURL）。ほかの人は自分のGASを作り、?api=<URL> を付けて開くか「接続先を設定」で登録する（導入ガイド参照）
+const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzZ3AUGcv-aPF7WsH-SoMOoDx6zahQexm6nKUOF6u3PH5Yfnq-1-MZ_0pr2jcICT4muqQ/exec';
+const API_RE = /^https:\/\/script\.google\.com\/(a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/;
+function saveApi(u){ // 変えたらログインし直す。'' で既定に戻す
+  try{
+    if ((localStorage.getItem('cal.api') || '') === u) return false;
+    u ? localStorage.setItem('cal.api', u) : localStorage.removeItem('cal.api');
+    localStorage.removeItem('cal.session');
+  }catch(e){}
+  return true;
+}
+(function(){
+  const q = new URLSearchParams(location.search).get('api');
+  if (q == null) return;
+  if (q === 'reset') saveApi(''); else if (API_RE.test(q.trim())) saveApi(q.trim());
+  const rest = new URLSearchParams(location.search); rest.delete('api');
+  history.replaceState(null, '', location.pathname + (rest.toString() ? '?' + rest : '') + location.hash);
+})();
+const API_URL = (() => { try{ const s = localStorage.getItem('cal.api'); if (s && API_RE.test(s)) return s; }catch(e){} return DEFAULT_API; })();
+async function changeApi(){
+  const v = await uiPrompt('自分用のサーバー（GASのWebアプリのURL、…/exec で終わるもの）を貼り付けてください。\n空にして OK を押すと最初の設定に戻ります。', API_URL === DEFAULT_API ? '' : API_URL);
+  if (v == null) return;
+  const u = v.trim();
+  if (u && !API_RE.test(u)){ uiAlert('URLの形が違います。https://script.google.com/macros/s/…/exec の形のURLを貼り付けてください。'); return; }
+  if (saveApi(u === DEFAULT_API ? '' : u)) location.reload();
+}
 const GOOGLE_CLIENT_ID = '1029463296943-vp8tgr3j86iou09na1rdpl7kkot8h3el.apps.googleusercontent.com';
 const IS_DEMO = location.protocol === 'file:' || location.protocol === 'data:' || location.hostname === 'localhost' || location.search.includes('demo');
 const getToken = () => { try{ return localStorage.getItem('cal.session') || ''; }catch(e){ return ''; } };
@@ -517,7 +606,10 @@ async function onCred(resp){
     setToken(await apiCall('login', [resp.credential]));
     document.getElementById('loginBg').style.display = 'none';
     init();
-  }catch(e){ document.getElementById('loginMsg').textContent = 'ログインできませんでした：' + (e.message || e); }
+  }catch(e){
+    document.getElementById('loginMsg').textContent = 'ログインできませんでした：' + (e.message || e)
+      + (/使えません/.test(e.message || '') ? '（自分用のサーバーを使うときは、下の「接続先を設定」から登録してください）' : '');
+  }
 }
 
 /* ========== 日付ユーティリティ ========== */
@@ -2177,7 +2269,7 @@ document.addEventListener('click', e => {
   if (justDragged){ justDragged = false; return; }
   const ck = e.target.closest('[data-ck]');
   if (ck){ e.stopPropagation(); toggleDone(ck.dataset.ck); return; }
-  if (e.target.closest('#modal') || e.target.closest('#setBg') || e.target.closest('#dlgBg') || e.target.closest('#miniBg') || e.target.closest('#toast')) return;
+  if (e.target.closest('#modal') || e.target.closest('#setBg') || e.target.closest('#helpBg') || e.target.closest('#dlgBg') || e.target.closest('#miniBg') || e.target.closest('#toast')) return;
   const evEl = e.target.closest('[data-ev]');
   if (evEl){
     const ev = state.events.find(x => keyOf(x) === evEl.dataset.ev);
@@ -2453,8 +2545,21 @@ document.getElementById('newBtn').onclick = () => {
 const appEl = document.getElementById('app');
 function syncSeg(){ document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view)); }
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+const helpEl = document.getElementById('helpBg');
+let helpOpen = false;
+function openHelp(){
+  document.getElementById('helpApi').textContent = IS_DEMO ? 'デモ' : (API_URL === DEFAULT_API ? '標準' : API_URL.replace(/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/(.{6}).*/, '自分用（$2…）'));
+  helpEl.style.display = 'flex'; helpOpen = true;
+}
+function closeHelp(){ helpEl.style.display = 'none'; helpOpen = false; }
+document.getElementById('helpBtn').onclick = openHelp;
+document.getElementById('helpClose').onclick = closeHelp;
+helpEl.addEventListener('click', e => { if (e.target === helpEl) closeHelp(); });
+document.getElementById('helpApiChange').onclick = e => { e.preventDefault(); changeApi(); };
+document.getElementById('apiChange').onclick = e => { e.preventDefault(); changeApi(); };
 document.addEventListener('keydown', e => {
   if (dlgOpen) return;
+  if (helpOpen){ if (e.key === 'Escape') closeHelp(); return; }
   if (miniOpen()){ if (e.key === 'Escape') closeMini(); return; }
   if (state.modalOpen){ if (e.key === 'Escape') closeEditor(); return; }
   if (e.target.matches('input,textarea,select')) return;
@@ -2471,6 +2576,7 @@ document.addEventListener('keydown', e => {
   else if (state.view === 'month' && !e.ctrlKey && !e.metaKey && (e.key === '-' || e.key === '_')) setMoRow(rowPx() / 1.15);
   else if (e.key === 'n') { e.preventDefault(); document.getElementById('newBtn').click(); }
   else if (e.key === '/') { e.preventDefault(); openSearch(); }
+  else if (e.key === '?' && !isMobile()) { e.preventDefault(); openHelp(); }
 });
 
 /* ---- 月表示：PCでは Ctrl+ホイール（トラックパッドのピンチ）や +/- キーで1行の高さを変える ---- */

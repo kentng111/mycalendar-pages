@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MyCalendar 導入ガイド</title>
+<style>
+  :root{--bg:#f6f7f9;--panel:#fff;--text:#1d2330;--muted:#687083;--line:#e2e5ea;--accent:#2f6fde;--soft:#eef3fd;--warn:#fff6e0;--warnline:#f0d48a}
+  @media (prefers-color-scheme:dark){:root{--bg:#15171c;--panel:#1e2128;--text:#e6e8ee;--muted:#9aa1b1;--line:#2e323b;--accent:#6c9cf0;--soft:#1f2a3f;--warn:#2e2816;--warnline:#6b5a26}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:4px 0 0;color:var(--muted)}
+  nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:22px 0}
+  nav.toc b{font-size:13px;color:var(--muted)}
+  nav.toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:32px}
+  @media (max-width:640px){nav.toc ol{columns:1}}
+  a{color:var(--accent)}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 22px 18px;margin:16px 0;scroll-margin-top:12px}
+  h2{font-size:19px;margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+  h2 .no{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+  h2 .who{font-size:12px;font-weight:normal;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:0 10px}
+  ol.steps{padding-left:22px;margin:6px 0}
+  ol.steps li{margin:4px 0}
+  .note{background:var(--soft);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .warn{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+  .btnlink{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:6px 14px;margin:4px 0;font-size:14px}
+  .ui{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--bg);font-size:13px;white-space:nowrap}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:13px;word-break:break-all}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg);font-weight:600;white-space:nowrap}
+  .maker{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .maker input{flex:1 1 360px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:var(--bg);color:var(--text)}
+  .maker button{padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+  .maker button.sub{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+  #mkMsg{font-size:13px;min-height:1.5em;color:var(--muted)}
+  #mkMsg.ng{color:#d23b3b}
+  details{margin:8px 0}
+  summary{cursor:pointer;font-weight:600}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MyCalendar 導入ガイド</h1>
+  <p>Googleカレンダーの予定を、見やすく・チェックしながら使うための自作カレンダーです。自分のGoogleアカウントで使えるように準備する手順をまとめました。</p>
+</header>
+
+<nav class="toc"><b>もくじ</b>
+<ol>
+  <li><a href="#how">しくみ（はじめに読む）</a></li>
+  <li><a href="#kento">共有してもらう（kento側の準備）</a></li>
+  <li><a href="#copy">プロジェクトをコピーする</a></li>
+  <li><a href="#prop">ログイン用の値を登録する</a></li>
+  <li><a href="#deploy">Webアプリとして公開する</a></li>
+  <li><a href="#open">カレンダーを開く</a></li>
+  <li><a href="#iphone">iPhoneのホーム画面に追加する</a></li>
+  <li><a href="#use">使い方</a></li>
+  <li><a href="#trouble">困ったとき</a></li>
+</ol>
+</nav>
+
+<section id="how">
+  <h2><span class="no">1</span>しくみ（はじめに読む）</h2>
+  <p>このカレンダーは、2つの部品でできています。</p>
+  <table>
+    <tr><th>画面</th><td>みんなで同じページを使います（<a href="./">https://kentng111.github.io/mycalendar-pages/calendar/</a>）。準備はいりません。</td></tr>
+    <tr><th>サーバー</th><td>自分のGoogleカレンダーを読み書きする小さなプログラム（Google Apps Script、略して「GAS」）。<b>一人ひとつ、自分のGoogleアカウントで作ります。</b>このガイドの手順の大部分は、これを作る作業です。</td></tr>
+  </table>
+  <div class="note">
+    ・サーバーは自分のアカウントの中で動くので、自分の予定は自分にしか見えません。kentoのサーバーとは別なので、お互いの予定が勝手に見えることもありません。<br>
+    ・お互いの予定を見たいときは、これまでどおり Googleカレンダーの「共有」で見せ合えば、このアプリにも表示されます。<br>
+    ・作業はパソコン（Chrome など）でするのがおすすめです。所要時間は15分ほどです。
+  </div>
+</section>
+
+<section id="kento">
+  <h2><span class="no">2</span>共有してもらう <span class="who">kento がする作業</span></h2>
+  <ol class="steps">
+    <li><a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script のホーム</a>で「MyCalendar」の右の︙ →<span class="ui">共有</span>→ 相手のGoogleアカウントを<b>閲覧者</b>で追加する。</li>
+    <li>ログイン用の値「<b>OAUTH_CLIENT_ID</b>」を相手に伝える（kento のGASの<span class="ui">プロジェクトの設定</span>→<span class="ui">スクリプト プロパティ</span>にある値）。</li>
+    <li>他のGoogleアカウントの予定もまとめて表示したい場合だけ、「<b>OAUTH_CLIENT_SECRET</b>」も伝える。</li>
+  </ol>
+  <div class="warn">この2つの値は、メールやLINEで個別に送ってください。このページなど、だれでも見られる場所には書かないでください。</div>
+</section>
+
+<section id="copy">
+  <h2><span class="no">3</span>プロジェクトをコピーする</h2>
+  <ol class="steps">
+    <li>自分のGoogleアカウントでログインした状態で、<a href="https://script.google.com/home/shared" target="_blank" rel="noopener">Apps Script の「共有アイテム」</a>を開く。</li>
+    <li>「MyCalendar」を開く。</li>
+    <li>左のメニューの<span class="ui">ⓘ 概要</span>を押し、右上の<span class="ui">コピーを作成</span>（2枚の紙のアイコン）を押す。</li>
+    <li>「MyCalendar のコピー」ができて開くので、上の名前を押して「MyCalendar」などに変えておく（任意）。</li>
+  </ol>
+  <div class="note">これ以降は、<b>コピーしてできた自分のプロジェクト</b>で作業します。元のプロジェクト（kento のもの）は変えられないようになっています。</div>
+</section>
+
+<section id="prop">
+  <h2><span class="no">4</span>ログイン用の値を登録する</h2>
+  <ol class="steps">
+    <li>左のメニューの<span class="ui">⚙ プロジェクトの設定</span>を押す。</li>
+    <li>いちばん下の「スクリプト プロパティ」で<span class="ui">スクリプト プロパティを追加</span>（すでにあれば<span class="ui">スクリプト プロパティを編集</span>）。</li>
+    <li>次のように入れて<span class="ui">スクリプト プロパティを保存</span>。
+      <table>
+        <tr><th>プロパティ</th><th>値</th></tr>
+        <tr><td><code>OAUTH_CLIENT_ID</code></td><td>kento から受け取った値（<code>….apps.googleusercontent.com</code> で終わる）</td></tr>
+        <tr><td><code>OAUTH_CLIENT_SECRET</code></td><td>（任意）他のアカウントをまとめて表示したいときだけ</td></tr>
+      </table>
+    </li>
+  </ol>
+  <div class="note"><code>OAUTH_CLIENT_ID</code> がないと、ログインのときに「このアカウントは使えません」と出ます。</div>
+</section>
+
+<section id="deploy">
+  <h2><span class="no">5</span>Webアプリとして公開する</h2>
+  <ol class="steps">
+    <li>右上の<span class="ui">デプロイ</span>→<span class="ui">新しいデプロイ</span>。</li>
+    <li>「種類の選択」の歯車 →<span class="ui">ウェブアプリ</span>。</li>
+    <li>説明は自由（例：「最初の版」）。<b>次のユーザーとして実行</b>は「自分」、<b>アクセスできるユーザー</b>は「全員」にする。</li>
+    <li><span class="ui">デプロイ</span>を押す。</li>
+    <li>「アクセスを承認」→ 自分のアカウントを選ぶ。
+      「Google はこのアプリを確認していません」と出たら、<span class="ui">詳細</span>→<span class="ui">MyCalendar（安全ではないページ）に移動</span>→<span class="ui">許可</span>。</li>
+    <li>表示された<b>ウェブアプリのURL</b>（<code>https://script.google.com/macros/s/…/exec</code>）を<span class="ui">コピー</span>する。</li>
+  </ol>
+  <div class="note">
+    ・「確認していません」は、自分で作ったプログラムなので Google の審査を受けていない、という意味です。中身は kento のものと同じです。<br>
+    ・「全員」にしても、Googleでログインした本人でないと何も返さない作りなので、他の人に予定は見えません。
+  </div>
+</section>
+
+<section id="open">
+  <h2><span class="no">6</span>カレンダーを開く</h2>
+  <p>コピーしたURLを下に貼り付けて<span class="ui">開く</span>を押すと、自分のサーバーにつながったカレンダーが開きます。この端末は次からそのURLを覚えています。</p>
+  <div class="maker">
+    <input id="mkUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+    <button id="mkOpen">開く</button>
+    <button class="sub" id="mkCopy">リンクをコピー</button>
+  </div>
+  <div id="mkMsg"></div>
+  <ol class="steps">
+    <li>ログイン画面で<span class="ui">Googleでログイン</span>→ 自分のアカウントを選ぶ。</li>
+    <li>自分のカレンダー（と、共有されているカレンダー）が表示されれば完了です。</li>
+    <li>ブックマークしておくと便利です（ブックマークは普通の <a href="./">カレンダーのURL</a> でOK）。</li>
+  </ol>
+  <div class="note">URLはあとから変えることもできます：ログイン画面の「接続先を設定」、またはパソコン版の右上の <b>？</b> →「接続先を変更」。</div>
+</section>
+
+<section id="iphone">
+  <h2><span class="no">7</span>iPhoneのホーム画面に追加する</h2>
+  <ol class="steps">
+    <li>iPhoneの <b>Safari</b> で <a href="./">https://kentng111.github.io/mycalendar-pages/calendar/</a> を開く（上の「リンクをコピー」で作ったリンクをLINEなどで自分に送って開いてもOK）。</li>
+    <li>下の<span class="ui">共有</span>ボタン →<span class="ui">ホーム画面に追加</span>→<span class="ui">追加</span>。</li>
+    <li>ホーム画面のアイコンから開く。ログイン画面で「このアカウントは使えません」と出たら、<span class="ui">接続先を設定</span>を押し、手順5のURLを貼り付けて OK → もう一度ログイン。</li>
+  </ol>
+  <div class="note">ホーム画面から開いたアプリは Safari とは保存場所が別なので、最初の1回だけ接続先の設定が必要になることがあります。</div>
+  <h3 style="font-size:15px;margin:14px 0 4px">通知を受け取るには</h3>
+  <p style="margin:0">予定に付けた通知は Googleカレンダーのリマインダーとして登録されます。iPhoneでは公式の <a href="https://apps.apple.com/jp/app/google-%E3%82%AB%E3%83%AC%E3%83%B3%E3%83%80%E3%83%BC/id909319292" target="_blank" rel="noopener">Googleカレンダー アプリ</a>を入れて、同じアカウントでログインしておくと通知が届きます。</p>
+</section>
+
+<section id="use">
+  <h2><span class="no">8</span>使い方</h2>
+  <p>パソコン版では、右上の <b>？</b>（丸の中に？）を押すか、キーボードの <code>?</code> で使い方の一覧が開きます。主なところだけ書いておきます。</p>
+  <table>
+    <tr><th>表示</th><td>右上の「日・週・月・一覧」で切り替え。「‹ ›」で前後、「今日」で今日へ。</td></tr>
+    <tr><th>追加</th><td>「＋ 予定」、または空いている時間をドラッグ。スマホは空いている所を長押ししてからドラッグ。</td></tr>
+    <tr><th>変更</th><td>予定をクリックして編集。ドラッグで移動・長さ変更（スマホは長押ししてから）。間違えたら下に出る「元に戻す」。</td></tr>
+    <tr><th>チェック</th><td>予定の □ で完了の印。印はこのアプリだけのもので、Googleカレンダーや他の人には影響しません。</td></tr>
+    <tr><th>設定</th><td>歯車から。表示するカレンダーの組み合わせ（表示セット）、色分け、テーマなど。色もこのアプリだけのものです。</td></tr>
+  </table>
+</section>
+
+<section id="trouble">
+  <h2><span class="no">9</span>困ったとき</h2>
+  <details><summary>「このアカウントは使えません」と出る</summary>
+    <ul>
+      <li>接続先が kento のサーバーのままです → ログイン画面の「接続先を設定」で自分のURL（手順5）を入れる。</li>
+      <li>または、自分のGASに <code>OAUTH_CLIENT_ID</code> が登録されていない／値が違う（手順4）。</li>
+    </ul>
+  </details>
+  <details><summary>ログインのボタンが出ない・何も起きない</summary>
+    <ul>
+      <li>ページを再読み込みする。広告ブロックなどの拡張機能を一時的に止めてみる。</li>
+      <li>手順5で「アクセスできるユーザー」が「全員」になっているか確認する（<span class="ui">デプロイ</span>→<span class="ui">デプロイを管理</span>）。</li>
+    </ul>
+  </details>
+  <details><summary>予定が表示されない・カレンダーが足りない</summary>
+    <ul>
+      <li>設定 →「表示セット」で、そのカレンダーにチェックが入っているか確認する。</li>
+      <li>人のカレンダーは、Googleカレンダーで共有してもらうと表示されます。</li>
+    </ul>
+  </details>
+  <details><summary>kento がプログラムを新しくしたとき</summary>
+    <ul>
+      <li>画面は自動で新しくなります。サーバー（GAS）の更新が必要なときは kento から連絡します。</li>
+      <li>コードを入れ替えたら、<span class="ui">デプロイ</span>→<span class="ui">デプロイを管理</span>→ 鉛筆 →「バージョン」を<span class="ui">新バージョン</span>→<span class="ui">デプロイ</span>。こうするとURLは変わりません（「新しいデプロイ」だとURLが変わるので、接続先を設定し直すことになります）。</li>
+    </ul>
+  </details>
+  <details><summary>やめたいとき</summary>
+    <ul>
+      <li><a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script のホーム</a>で自分の「MyCalendar」を削除する。Googleカレンダーの予定はそのまま残ります。</li>
+      <li>アクセスの許可は <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Googleアカウントの「サードパーティ製のアプリとサービス」</a>から取り消せます。</li>
+    </ul>
+  </details>
+</section>
+
+<footer><a href="./">カレンダーを開く</a></footer>
+</div>
+
+<script>
+  const RE = /^https:\/\/script\.google\.com\/(a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/;
+  const APP = new URL('./', location.href).href;
+  const inp = document.getElementById('mkUrl'), msg = document.getElementById('mkMsg');
+  function link(){
+    const u = inp.value.trim();
+    if (!RE.test(u)){ msg.textContent = 'URLの形が違います。https://script.google.com/macros/s/…/exec の形のURLを貼り付けてください。'; msg.className = 'ng'; return null; }
+    msg.className = ''; return APP + '?api=' + encodeURIComponent(u);
+  }
+  document.getElementById('mkOpen').onclick = () => { const l = link(); if (l) location.href = l; };
+  document.getElementById('mkCopy').onclick = async () => {
+    const l = link(); if (!l) return;
+    try{ await navigator.clipboard.writeText(l); msg.textContent = 'コピーしました。iPhoneに送って Safari で開けます。'; }
+    catch(e){ msg.textContent = l; }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('mkOpen').click(); });
+</script>
+</body>
+</html>
