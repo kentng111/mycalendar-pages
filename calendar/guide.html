@@ -59,6 +59,7 @@
   <li><a href="#deploy">Webアプリとして公開する</a></li>
   <li><a href="#open">カレンダーを開く</a></li>
   <li><a href="#iphone">iPhoneのホーム画面に追加する</a></li>
+  <li><a href="#more">他のアカウントの予定も表示する</a></li>
   <li><a href="#use">使い方</a></li>
   <li><a href="#trouble">困ったとき</a></li>
 </ol>
@@ -83,7 +84,7 @@
   <ol class="steps">
     <li><a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script のホーム</a>で「MyCalendar」の右の︙ →<span class="ui">共有</span>→ 相手のGoogleアカウントを<b>閲覧者</b>で追加する。</li>
     <li>ログイン用の値「<b>OAUTH_CLIENT_ID</b>」を相手に伝える（kento のGASの<span class="ui">プロジェクトの設定</span>→<span class="ui">スクリプト プロパティ</span>にある値）。</li>
-    <li>他のGoogleアカウントの予定もまとめて表示したい場合だけ、「<b>OAUTH_CLIENT_SECRET</b>」も伝える。</li>
+    <li>他のGoogleアカウントを<b>連携</b>したい場合（<a href="#more">手順8の方法B</a>）だけ、「<b>OAUTH_CLIENT_SECRET</b>」も伝える。</li>
   </ol>
   <div class="warn">この2つの値は、メールやLINEで個別に送ってください。このページなど、だれでも見られる場所には書かないでください。</div>
 </section>
@@ -108,7 +109,7 @@
       <table>
         <tr><th>プロパティ</th><th>値</th></tr>
         <tr><td><code>OAUTH_CLIENT_ID</code></td><td>kento から受け取った値（<code>….apps.googleusercontent.com</code> で終わる）</td></tr>
-        <tr><td><code>OAUTH_CLIENT_SECRET</code></td><td>（任意）他のアカウントをまとめて表示したいときだけ</td></tr>
+        <tr><td><code>OAUTH_CLIENT_SECRET</code></td><td>（任意）他のアカウントを連携するとき（<a href="#more">手順8の方法B</a>）だけ。あとから追加してもOK</td></tr>
       </table>
     </li>
   </ol>
@@ -161,8 +162,43 @@
   <p style="margin:0">予定に付けた通知は Googleカレンダーのリマインダーとして登録されます。iPhoneでは公式の <a href="https://apps.apple.com/jp/app/google-%E3%82%AB%E3%83%AC%E3%83%B3%E3%83%80%E3%83%BC/id909319292" target="_blank" rel="noopener">Googleカレンダー アプリ</a>を入れて、同じアカウントでログインしておくと通知が届きます。</p>
 </section>
 
+<section id="more">
+  <h2><span class="no">8</span>他のアカウントの予定も表示する</h2>
+  <p>仕事用など、メイン以外のGoogleアカウントの予定も同じ画面に出せます。方法は2つあります。</p>
+  <table>
+    <tr><th></th><th>A. Googleカレンダーで共有する</th><th>B. アプリでアカウントを連携する</th></tr>
+    <tr><th>見えるもの</th><td>そのアカウント<b>自身</b>のカレンダーだけ</td><td>そのアカウントで見えている<b>すべて</b>のカレンダー（他の人・他社から共有されたものも含む）</td></tr>
+    <tr><th>準備</th><td>そのアカウントで共有の設定をするだけ</td><td>自分のGASに <code>OAUTH_CLIENT_SECRET</code> が必要（kento から受け取る）</td></tr>
+    <tr><th>iPhoneの通知</th><td>Googleカレンダーアプリ（メインアカウント）にも出る</td><td>このアプリにだけ出る。通知が欲しければ Googleカレンダーアプリにもそのアカウントを追加</td></tr>
+  </table>
+  <div class="note"><b>どちらにする？</b>　そのアカウントに<b>他の人・他社から共有されたカレンダー</b>があって、それも見たいなら <b>B</b>。共有されたカレンダーを、受け取った側がさらに別の人へ共有し直すことはできないためです。そのアカウント自身のカレンダーだけで良いなら、手軽な <b>A</b>。</div>
+
+  <h3 style="font-size:15px;margin:16px 0 4px">A. Googleカレンダーで共有する</h3>
+  <ol class="steps">
+    <li>パソコンで <a href="https://calendar.google.com/" target="_blank" rel="noopener">Googleカレンダー</a> を、<b>見せたい方のアカウント</b>で開く。</li>
+    <li>左の「マイカレンダー」で、そのカレンダーの︙ →<span class="ui">設定と共有</span>。</li>
+    <li>「特定のユーザーまたはグループと共有する」→<span class="ui">ユーザーやグループを追加</span>→ 自分の<b>メインアカウント</b>を入れ、権限を<span class="ui">予定の変更</span>にして送信。</li>
+    <li>メインアカウントに届いたメールのリンクを押して追加する。</li>
+    <li>このアプリを再読み込みすると表示されます。</li>
+  </ol>
+  <div class="note">権限を「閲覧のみ」にすると、アプリでは見るだけになり、チェックの □ も出ません。</div>
+
+  <h3 style="font-size:15px;margin:16px 0 4px">B. アプリでアカウントを連携する</h3>
+  <ol class="steps">
+    <li>自分のGASの<span class="ui">⚙ プロジェクトの設定</span>→「スクリプト プロパティ」に <code>OAUTH_CLIENT_SECRET</code> を追加して保存（<a href="#prop">手順4</a>と同じ場所）。kento は登録済みなので不要。</li>
+    <li>このアプリの歯車（設定）→<span class="ui">アカウント</span>→<span class="ui">＋ アカウントを追加</span>。</li>
+    <li>連携したいアカウントを選んでログインし、<span class="ui">許可</span>（「確認していません」と出たら手順5と同じく<span class="ui">詳細</span>→ 移動）。</li>
+    <li>アプリに戻ると、そのアカウントのカレンダーが一覧に加わります。出ないときは、設定 →<span class="ui">表示セット</span>でチェックを入れる。</li>
+  </ol>
+  <div class="note">
+    ・予定を編集できるか・□ でチェックできるかは、そのカレンダーの持ち主がそのアカウントに与えた権限で決まります。<br>
+    ・連携をやめるときは、設定 →「アカウント」で、そのアカウントの × を押します。<br>
+    ・同じカレンダーを A と B の両方でつなぐと、予定が2重に出ます。どちらか一方にするか、設定 →「全般」の「複数のカレンダーに入っている同じ予定は1つにまとめる」をオンにしてください。
+  </div>
+</section>
+
 <section id="use">
-  <h2><span class="no">8</span>使い方</h2>
+  <h2><span class="no">9</span>使い方</h2>
   <p>パソコン版では、右上の <b>？</b>（丸の中に？）を押すか、キーボードの <code>?</code> で使い方の一覧が開きます。主なところだけ書いておきます。</p>
   <table>
     <tr><th>表示</th><td>右上の「日・週・月・一覧」で切り替え。「‹ ›」で前後、「今日」で今日へ。</td></tr>
@@ -174,7 +210,7 @@
 </section>
 
 <section id="trouble">
-  <h2><span class="no">9</span>困ったとき</h2>
+  <h2><span class="no">10</span>困ったとき</h2>
   <details><summary>「このアカウントは使えません」と出る</summary>
     <ul>
       <li>接続先が kento のサーバーのままです → ログイン画面の「接続先を設定」で自分のURL（手順5）を入れる。</li>
@@ -191,6 +227,12 @@
     <ul>
       <li>設定 →「表示セット」で、そのカレンダーにチェックが入っているか確認する。</li>
       <li>人のカレンダーは、Googleカレンダーで共有してもらうと表示されます。</li>
+    </ul>
+  </details>
+  <details><summary>連携したアカウントの予定が、数日後に出なくなった</summary>
+    <ul>
+      <li>設定 →「アカウント」で、そのアカウントの × を押して一度解除し、もう一度「＋ アカウントを追加」する。</li>
+      <li>何度も切れるときは kento に連絡（Google Cloud の「OAuth 同意画面」が「テスト」のままだと7日で切れるため、「本番環境」になっているか確認してもらう）。</li>
     </ul>
   </details>
   <details><summary>kento がプログラムを新しくしたとき</summary>
