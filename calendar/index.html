@@ -163,6 +163,17 @@
   .f > label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
   .f input[type=text],.f input[type=date],.f input[type=time],.f input[type=number],.f select,.f textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
   .f textarea{min-height:64px;resize:vertical}
+  .locf{position:relative}
+  .locsug{display:none;position:fixed;z-index:300;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:260px;overflow:auto}
+  .locsug.on{display:block}
+  .locsug .it{display:flex;gap:6px;align-items:baseline;padding:7px 9px;cursor:pointer;font-size:13px;line-height:1.35}
+  .locsug .it .ic{flex:none;width:14px;text-align:center;color:var(--muted);font-size:11px}
+  .locsug .it.sel,.locsug .it:hover{background:var(--alt)}
+  .locsug .hd{padding:4px 9px 2px;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line2)}
+  .locsug .hd:first-child{border-top:0}
+  .locsug .wait{padding:5px 9px;font-size:11px;color:var(--muted)}
+  #fLocLink{margin:-6px 0 8px;font-size:11.5px}
+  #fLocLink:empty{display:none}
   .row2{display:flex;gap:8px}.row2>*{flex:1}
   .note{font-size:11px;color:var(--muted);background:#f6f5f2;border-radius:6px;padding:6px 8px;margin-bottom:10px}
   .rem-row{display:flex;gap:6px;margin-bottom:5px}.rem-row select{flex:1}
@@ -1450,6 +1461,101 @@ function buildRule(base, end, until, count, allDay){
   return base;
 }
 
+/* ---- 場所：入力候補（過去に使った場所＋地図検索）と Googleマップのリンク ---- */
+const PLACES_KEY = 'cal.places.v1';
+let placesList = null, placesLoading = null;
+function loadPlaces(){
+  const c = lsGet(PLACES_KEY).p;
+  if (c && c.list){ placesList = placesList || c.list; if (Date.now() - c.t < 6 * 36e5) return Promise.resolve(placesList); }
+  if (placesLoading) return placesLoading;
+  const ids = state.calendars.filter(x => !x.error && !x.holiday).map(x => x.id);
+  placesLoading = call('listPlaces', ids).then(list => {
+    placesList = list || []; lsPut(PLACES_KEY, 'p', { list: placesList, t: Date.now() }, 1); return placesList;
+  }).catch(() => placesList || []).finally(() => { placesLoading = null; });
+  return placesLoading;
+}
+// 保存した場所を候補の先頭へ
+function rememberPlace(loc){
+  loc = String(loc || '').trim(); if (!loc) return;
+  placesList = [loc, ...(placesList || []).filter(x => x !== loc)].slice(0, 400);
+  const c = lsGet(PLACES_KEY).p;
+  lsPut(PLACES_KEY, 'p', { list: placesList, t: c ? c.t : 0 }, 1);
+}
+const normPlace = s => String(s).normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+  .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));  // カタカナ→ひらがな
+const isUrl = s => /^https?:\/\/\S+$/i.test(String(s).trim());
+const mapUrl = loc => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc);
+function placeLinkHtml(loc){
+  loc = String(loc || '').trim();
+  if (!loc) return '';
+  if (isUrl(loc)) return `<a class="glink" href="${esc(loc)}" target="_blank" rel="noopener">🔗 リンクを開く</a>`;
+  if (/^(オンライン|online|zoom|teams|meet|google ?meet|電話|tel)$/i.test(loc)) return '';
+  return `<a class="glink" href="${esc(mapUrl(loc))}" target="_blank" rel="noopener">📍 Googleマップで開く</a>`;
+}
+const geoCache = {};
+function setupPlaceInput(inp, box, linkBox, ro){
+  const drawLink = () => { linkBox.innerHTML = placeLinkHtml(inp.value); };
+  drawLink();
+  if (ro) return;
+  let items = [], sel = -1, geoTimer = 0, geoSeq = 0, geoList = [], geoWait = false;
+  // 閉じたら、待っている地図検索も取り消す（遅れて届いた結果で開き直さない）
+  const close = () => { box.classList.remove('on'); box.innerHTML = ''; items = []; sel = -1; clearTimeout(geoTimer); geoSeq++; geoWait = false; };
+  const draw = () => {
+    const q = normPlace(inp.value);
+    const all = placesList || [];
+    let hist = q ? all.filter(p => normPlace(p).includes(q)) : all;
+    // 前方一致を先に
+    if (q) hist = hist.filter(p => normPlace(p).startsWith(q)).concat(hist.filter(p => !normPlace(p).startsWith(q)));
+    hist = hist.filter(p => p !== inp.value.trim()).slice(0, q ? 6 : 8);
+    const geo = geoList.filter(g => !hist.includes(g));
+    items = [...hist, ...geo];
+    if (!items.length && !geoWait){ close(); return; }
+    let h = '';
+    if (hist.length) h += `<div class="hd">${q ? '使ったことのある場所' : 'よく使う場所'}</div>` + hist.map((p, i) => `<div class="it" data-i="${i}"><span class="ic">🕘</span><span>${esc(p)}</span></div>`).join('');
+    if (geo.length) h += '<div class="hd">地図</div>' + geo.map((p, i) => `<div class="it" data-i="${hist.length + i}"><span class="ic">📍</span><span>${esc(p)}</span></div>`).join('');
+    else if (geoWait) h += '<div class="wait">地図を検索中…</div>';
+    box.innerHTML = h; box.classList.add('on');
+    // 編集画面の枠で切れないよう、画面に対して固定で置く（下に余裕がなければ上に出す）
+    const r = inp.getBoundingClientRect(), below = innerHeight - r.bottom - 8;
+    box.style.left = r.left + 'px'; box.style.width = r.width + 'px';
+    box.style.maxHeight = Math.min(260, Math.max(below, r.top - 8)) + 'px';
+    if (below >= 160 || below >= r.top){ box.style.top = (r.bottom + 2) + 'px'; box.style.bottom = ''; }
+    else { box.style.top = ''; box.style.bottom = (innerHeight - r.top + 2) + 'px'; }
+    if (sel >= items.length) sel = -1;
+    box.querySelectorAll('.it').forEach(el => {
+      if (+el.dataset.i === sel) el.classList.add('sel');
+      el.onmousedown = e => { e.preventDefault(); pick(+el.dataset.i); };
+    });
+  };
+  const pick = i => { if (items[i] == null) return; inp.value = items[i]; close(); drawLink(); };
+  const geoSearch = () => {
+    clearTimeout(geoTimer);
+    const q = inp.value.trim();
+    geoList = []; geoWait = false;
+    if (q.length < 2 || isUrl(q)) return;
+    if (geoCache[q]){ geoList = geoCache[q]; return; }
+    geoWait = true;
+    const my = ++geoSeq;
+    geoTimer = setTimeout(() => {
+      call('geocodePlace', q).then(r => { geoCache[q] = r || []; if (my === geoSeq){ geoList = geoCache[q]; } })
+        .catch(() => {}).finally(() => { if (my === geoSeq){ geoWait = false; if (document.activeElement === inp) draw(); } });
+    }, 450);
+  };
+  inp.addEventListener('focus', () => { loadPlaces().then(() => { if (document.activeElement === inp) draw(); }); draw(); });
+  inp.addEventListener('input', () => { sel = -1; geoSearch(); draw(); drawLink(); });
+  inp.addEventListener('blur', () => setTimeout(close, 100));
+  { const sc = inp.closest('.ed-body') || inp.closest('#modal'); if (sc) sc.addEventListener('scroll', () => { if (box.classList.contains('on')) draw(); }, true); }
+  inp.addEventListener('keydown', e => {
+    if (!box.classList.contains('on') || !items.length){ if (e.key === 'Escape' && box.classList.contains('on')){ e.stopPropagation(); close(); } return; }
+    if (e.key === 'ArrowDown'){ e.preventDefault(); sel = (sel + 1) % items.length; draw(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); sel = sel <= 0 ? items.length - 1 : sel - 1; draw(); }
+    else if (e.key === 'Enter' && sel >= 0){ e.preventDefault(); e.stopPropagation(); pick(sel); }
+    else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+    else return;
+    const el = box.querySelector('.it.sel'); if (el) el.scrollIntoView({ block:'nearest' });
+  });
+}
+
 function openEditor(ev){
   if (isTmp(ev)){ setStatus('保存中です。少し待ってから開いてください'); return; }
   const isNew = !ev.id;
@@ -1503,7 +1609,8 @@ function openEditor(ev){
           <div id="fRemBox"></div>`}
         </div>
         <div class="sec place"><div class="sec-t">場所・参加者</div>
-          <div class="f"><input type="text" id="fLoc" value="${esc(ev.location||'')}" placeholder="場所" ${dis}></div>
+          <div class="f locf"><input type="text" id="fLoc" value="${esc(ev.location||'')}" placeholder="場所" autocomplete="off" ${dis}><div class="locsug" id="fLocSug"></div></div>
+          <div id="fLocLink"></div>
           <details class="att" ${nAtt ? 'open' : ''}><summary>参加者${nAtt ? `（${nAtt}人）` : '（なし）'}</summary>
             <input type="text" id="fAtt" value="${esc(attEmails(ev).join(', '))}" placeholder="メールアドレスをカンマ区切り" ${dis} style="width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;font:inherit">
             ${nAtt ? `<div class="hint" style="margin-top:4px">${ev.attendees.map(a => `${ATT_MARK[a.status]||'？'} ${esc(a.name || a.email)}${a.organizer?'（主催）':''}`).join('　')}</div>` : ''}
@@ -1666,6 +1773,7 @@ function openEditor(ev){
   });
   drawDur();
 
+  setupPlaceInput($('fLoc'), $('fLocSug'), $('fLocLink'), ro);
   drawLinks();
   let ltm; $('fDesc').addEventListener('input', () => { clearTimeout(ltm); ltm = setTimeout(drawLinks, 700); });
   $('fCancel').onclick = closeEditor;
@@ -1762,10 +1870,11 @@ async function saveEditor(orig, isNew, rem, rr){
     calendarId: $('fCal').value,
     title: $('fTitle').value.trim() || '(タイトルなし)',
     allDay, start, end,
-    location: $('fLoc').value,
+    location: $('fLoc').value.trim(),
     description: $('fDesc').value,
     reminders: { useDefault: rem.useDefault, minutes: [...new Set(rem.minutes)] },
   };
+  rememberPlace(ev.location);
   // 参加者・Meet は、変更したときだけ送る（変更しなければ元のまま）
   const emails = $('fAtt').value.split(/[,、;\s]+/).map(x => x.trim()).filter(Boolean);
   const origEmails = orig.id ? attEmails(orig) : [];
@@ -2446,7 +2555,7 @@ document.getElementById('logoutBtn').onclick = async () => {
   if (!await uiConfirm('ログアウトしますか？', 'ログアウト')) return;
   try{ await call('logout'); }catch(e){}
   setToken('');
-  try{ localStorage.removeItem('cal.boot.v1'); localStorage.removeItem('cal.events.v1'); }catch(e){}
+  try{ localStorage.removeItem('cal.boot.v1'); localStorage.removeItem('cal.events.v1'); localStorage.removeItem('cal.places.v1'); }catch(e){}
   location.reload();
 };
 let awaitingAuth = false;
@@ -2744,6 +2853,8 @@ var Demo = (function(){
   return {
     listCalendars: () => clone(cals),
     getSettings: () => clone(settings),
+    listPlaces: () => [...new Set(events.map(e => e.location).filter(Boolean).concat(['渋谷ヒカリエ 8F', 'スタジオYY 事務所', '新宿駅 南口', '品川区役所']))],
+    geocodePlace: q => [`東京都渋谷区 ${q}`, `東京都新宿区 ${q} 1丁目`, `神奈川県横浜市 ${q}`],
     fetchLinkInfo: u => ({ url:u, site:'example.com', title:'デモ：リンク先のタイトル', desc:'ここにリンク先ページの説明文が表示されます。' }),
     getAppInfo: () => ({ ntfy:false, oauthReady:false, redirectUri:'https://script.google.com/macros/s/…/exec', accounts:[] }),
     removeAccount: () => true,
