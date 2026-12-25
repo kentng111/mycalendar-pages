@@ -252,6 +252,21 @@
   .setrow .x{font-size:14px;padding:2px 6px;border:1px solid var(--line);border-radius:5px}
   .lk{display:block;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;text-decoration:none;color:var(--text);background:var(--bg)}
   .lk:hover{filter:brightness(.97)}
+  /* 画像の添付 */
+  .ed-col.memo .sec.img{flex:none;--sc:#b0527a;margin-top:10px} html[data-theme=dark] .sec.img{--sc:#e59abb}
+  .imgs{display:flex;flex-wrap:wrap;gap:8px} .imgs:not(:empty){margin-bottom:8px}
+  .im{position:relative;width:96px}
+  .im-v{display:flex;align-items:center;justify-content:center;width:96px;height:96px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);cursor:zoom-in}
+  .im-v img{width:100%;height:100%;object-fit:cover;display:block}
+  .im-x{position:absolute;top:3px;right:3px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;padding:0}
+  .im-s{width:100%;margin-top:4px;padding:4px 2px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--muted);font-size:11px}
+  .im-s.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .im-f{display:flex;align-items:center;gap:6px;width:100%;font-size:12.5px} .im-f a{color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .im-add{display:block;text-align:center;cursor:pointer;position:relative} .im-add input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+  .lightbox{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;color:#fff}
+  .lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+  .lb-bar{position:absolute;top:env(safe-area-inset-top,0);right:0;left:0;display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:10px 14px}
+  .lb-bar a{color:#fff;font-size:12px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:6px} .lb-bar button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:20px}
   .lk-t{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lk-d{font-size:11.5px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .lk-u{font-size:10.5px;color:var(--accent);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -465,6 +480,7 @@
     <div id="acctList"></div>
     <button class="small-btn" id="addAcct">＋ アカウントを追加</button>
     <div class="hint" id="acctInfo" style="margin-top:6px"></div>
+    <div id="shareToBox"></div>
     <h3>ログイン</h3>
     <button class="small-btn" id="logoutBtn">ログアウト（この端末の保存データも消す）</button>
     </div>
@@ -530,6 +546,7 @@
   <div id="helpFoot"><a href="guide.html" target="_blank" rel="noopener">導入ガイド（初めて使う人へ）</a><span>接続先：<code id="helpApi"></code></span><a href="#" id="helpApiChange">接続先を変更</a></div>
 </div></div>
 
+<script src="attach.js?v=1"></script>
 <script>
 /* ========== バックエンド呼び出し（GAS / デモ切り替え） ========== */
 // 画面は GitHub Pages、データは Apps Script のAPI（ログインしたときだけ答える）
@@ -1355,6 +1372,7 @@ function renderSide(){
     <div class="rule-row"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(a)}</span><button class="x" data-acctdel="${esc(a)}" title="連携を解除">×</button></div>`).join('');
   document.getElementById('acctInfo').innerHTML = state.info.oauthReady ? '' :
     `連携の準備が未完了です。スクリプトプロパティに OAUTH_CLIENT_ID / OAUTH_CLIENT_SECRET を登録してください（README参照）。<br>承認済みのリダイレクトURI：<br><code style="word-break:break-all">${esc(state.info.redirectUri || '')}</code>`;
+  Attach.renderSetting(document.getElementById('shareToBox'));
   // カレンダーの表示セット
   renderPresetBar(); renderPresetList(); renderUiList();
   document.getElementById('optDoneAt').checked = state.settings.showDoneAt !== false;
@@ -1643,6 +1661,7 @@ function openEditor(ev){
         <div class="sec memo"><div class="sec-t">メモ${ev.htmlLink ? `<a class="glink r" href="${esc(ev.htmlLink)}" target="_blank">Googleカレンダーで開く</a>` : ''}</div>
           <textarea id="fDesc" placeholder="メモ・URLなど" ${dis} style="width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;resize:vertical">${esc(ev.description||'')}</textarea>
           <div id="fLinks" style="margin-top:6px"></div></div>
+        <div class="sec img" id="fImgs"></div>
       </div>
     </div>
     <div class="actions">
@@ -1797,12 +1816,13 @@ function openEditor(ev){
   setupPlaceInput($('fLoc'), $('fLocSug'), $('fLocLink'), ro);
   drawLinks();
   let ltm; $('fDesc').addEventListener('input', () => { clearTimeout(ltm); ltm = setTimeout(drawLinks, 700); });
+  const att = Attach.setup($('fImgs'), m, ev, isNew, ro);
   $('fCancel').onclick = closeEditor;
   if (!ro) $('fSave').onclick = () => {
     if (rep.loading){ setStatus('繰り返しのルールを読み込み中です'); return; }
     const rule = curRule();
     const changed = rep.dirty && canonRule(rule, parseYmd(fSD.value)) !== canonRule(rep.orig, parseYmd(fSD.value));
-    saveEditor(ev, isNew, rem, { rule, changed });
+    saveEditor(ev, isNew, rem, { rule, changed }, att);
   };
   if (!isNew) $('fDup').onclick = () => {
     const copy = Object.assign({}, ev, { id:null, recurring:false, recurringEventId:'', origStart:'', iCalUID:'', htmlLink:'', meet:'', calendarId: canWrite(cal) ? ev.calendarId : defaultCal().id });
@@ -1874,7 +1894,7 @@ async function moveEvent(ev, s, en, allDay){
   }catch(err){ Object.assign(ev, prev); render(); setStatus(''); if (!err.auth) uiAlert('移動できませんでした：' + (err.message || err)); }
 }
 
-async function saveEditor(orig, isNew, rem, rr){
+async function saveEditor(orig, isNew, rem, rr, att){
   const $ = id => document.getElementById(id);
   const allDay = $('fAllDay').checked;
   const sd = $('fSD').value, ed = $('fED').value, st = $('fST').value, et = $('fET').value;
@@ -1919,11 +1939,26 @@ async function saveEditor(orig, isNew, rem, rr){
     Object.assign(ev, { scope, recurringEventId: orig.recurringEventId, origStart: orig.origStart });
     if (scope !== 'this' && rr.changed) ev.rrule = rr.rule;
   }
+  // 画像は、編集画面を開いたまま先に保存する（失敗しても入力した内容が消えない）
+  const btn = $('fSave'), parts = [...document.querySelectorAll('#modal .ed-head, #modal .ed-body')];
+  const here = () => btn.isConnected && state.modalOpen; // 保存中に閉じられていないか
+  btn.disabled = true; parts.forEach(x => x.inert = true);
+  try{
+    const files = await att.save(s => { if (here()) btn.textContent = s; });
+    if (!here()) return;
+    if (files) ev.attachFiles = files;
+  }catch(err){
+    if (here()){
+      btn.disabled = false; btn.textContent = isNew ? '作成' : '保存'; parts.forEach(x => x.inert = false);
+      if (!err.auth) uiAlert('画像を保存できませんでした：' + (err.message || err));
+    }
+    return;
+  }
   closeEditor();
 
   if (isNew){
     // 先に画面へ出しておく（サーバーの返事が来たら、読み込み直しで本物に置き換わる）
-    const tmp = Object.assign({}, ev, { id: 'tmp:' + Date.now(), recurring: false, htmlLink: '', meet: '', iCalUID: '',
+    const tmp = Object.assign({}, ev, { id: 'tmp:' + Date.now(), recurring: false, htmlLink: '', meet: '', iCalUID: '', attachments: ev.attachFiles || [],
       attendees: (ev.attendeeEmails || []).map(m => ({ email: m, status: 'needsAction' })) });
     state.events.push(tmp); render(); setStatus('保存中…');
     try{
@@ -1942,6 +1977,7 @@ async function saveEditor(orig, isNew, rem, rr){
   const live = state.events.find(x => keyOf(x) === keyOf(orig));
   if (simple && live){
     Object.assign(live, { title: ev.title, location: ev.location, description: ev.description, allDay, start, end, calendarId: ev.calendarId, reminders: ev.reminders });
+    if (ev.attachFiles) live.attachments = ev.attachFiles;
     render();
   }
   setStatus('保存中…');
@@ -1950,6 +1986,7 @@ async function saveEditor(orig, isNew, rem, rr){
     if (simple) toast('保存しました', async () => {
       const back = Object.assign({}, prev, { id: newId, originalCalendarId: ev.calendarId, scope: 'this' });
       if (attChanged) back.attendeeEmails = origEmails;
+      if (ev.attachFiles) back.attachFiles = prev.attachments || [];
       try{ await call('updateEvent', back); }catch(err){ uiAlert('元に戻せませんでした：' + (err.message || err)); }
       load({quiet:true});
     });
@@ -2855,7 +2892,7 @@ var Demo = (function(){
     // 同じ予定が2つのカレンダーに入っている例（iCalUID が同じ）
     { id:id(), calendarId:'kento', title:'家族で買い物', allDay:false, start:at(6,11), end:at(6,12,30), iCalUID:'demo-shared-1' },
     { id:id(), calendarId:'both', title:'家族で買い物', allDay:false, start:at(6,11), end:at(6,12,30), iCalUID:'demo-shared-1' },
-  ].map(e => Object.assign({ location:'', description:'', recurring:false, htmlLink:'', reminders:{useDefault:true, minutes:[]} }, e));
+  ].map(e => Object.assign({ attachments:[], location:'', description:'', recurring:false, htmlLink:'', reminders:{useDefault:true, minutes:[]} }, e));
   let done = new Set(['kento|d3']); const doneAt = { 'kento|d3': new Date(Date.now() - 36e5).toISOString() };
   let settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), { rules:[{ keyword:'YY096', color:'#2f6db5' }] });
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -2870,8 +2907,9 @@ var Demo = (function(){
     }
   }
   // 最初から入っている繰り返しの例
-  { const b = Object.assign({ location:'', description:'', htmlLink:'', reminders:{useDefault:true, minutes:[]}, calendarId:'snu', title:'snu 週次ミーティング', allDay:false, start:at(1,9), end:at(1,10) });
+  { const b = Object.assign({ attachments:[], location:'', description:'', htmlLink:'', reminders:{useDefault:true, minutes:[]}, calendarId:'snu', title:'snu 週次ミーティング', allDay:false, start:at(1,9), end:at(1,10) });
     rules.demoSeries = 'FREQ=WEEKLY;BYDAY=' + BYDAY[parseYmd(b.start.slice(0,10)).getDay()]; expand(b, rules.demoSeries, 'demoSeries', 0); }
+  const images = {}; let shareTo = '';
   const inSeries = (e, o, scope) => e.recurringEventId === o.recurringEventId && (scope === 'all' || new Date(e.origStart) >= new Date(o.origStart));
   return {
     listCalendars: () => clone(cals),
@@ -2879,7 +2917,11 @@ var Demo = (function(){
     listPlaces: () => [...new Set(events.map(e => e.location).filter(Boolean).concat(['渋谷ヒカリエ 8F', 'スタジオYY 事務所', '新宿駅 南口', '品川区役所']))],
     geocodePlace: q => [`東京都渋谷区 ${q}`, `東京都新宿区 ${q} 1丁目`, `神奈川県横浜市 ${q}`],
     fetchLinkInfo: u => ({ url:u, site:'example.com', title:'デモ：リンク先のタイトル', desc:'ここにリンク先ページの説明文が表示されます。' }),
-    getAppInfo: () => ({ ntfy:false, oauthReady:false, redirectUri:'https://script.google.com/macros/s/…/exec', accounts:[] }),
+    getAppInfo: () => ({ ntfy:false, oauthReady:false, redirectUri:'https://script.google.com/macros/s/…/exec', accounts:[], shareTo }),
+    uploadImage: img => { const fid = 'img' + id(); images[fid] = { mimeType: img.mimeType, data: img.data, shared: false }; return { fileId: fid, fileUrl: 'https://example.com/' + fid, title: img.name, mimeType: img.mimeType }; },
+    getImage: fid => images[fid] ? clone(images[fid]) : null,
+    setShareTo: m => shareTo = m.trim().toLowerCase(),
+    shareImage: (fid, on) => { images[fid].shared = !!on; return !!on; },
     removeAccount: () => true,
     saveSettings: s => { settings = clone(s); return true; },
     listEvents: (ids, tmin, tmax) => {
@@ -2890,6 +2932,7 @@ var Demo = (function(){
     getRecurrence: (cid, mid) => ({ rrule: rules[mid] || 'FREQ=WEEKLY', allDay: false }),
     createEvent: ev => {
       const base = Object.assign({ recurring:false, htmlLink:'' }, clone(ev)); delete base.originalCalendarId;
+      base.attachments = base.attachFiles || []; delete base.attachFiles;
       if (base.attendeeEmails){ base.attendees = base.attendeeEmails.map(m => ({ email:m, status:'needsAction' })); delete base.attendeeEmails; }
       if (base.addMeet){ base.meet = 'https://meet.google.com/new-demo-link'; delete base.addMeet; } delete base.notify;
       const rr = base.rrule; delete base.rrule;
@@ -2899,11 +2942,12 @@ var Demo = (function(){
     },
     updateEvent: ev => {
       const u = clone(ev); if (!u.reminders) delete u.reminders; delete u.originalCalendarId;
+      delete u.attachments; if (u.attachFiles){ u.attachments = u.attachFiles; delete u.attachFiles; }
       if (u.attendeeEmails){ u.attendees = u.attendeeEmails.map(m => ({ email:m, status:'needsAction' })); delete u.attendeeEmails; }
       if (u.addMeet){ u.meet = 'https://meet.google.com/new-demo-link'; delete u.addMeet; } delete u.notify;
       if (u.scope === 'all' || u.scope === 'following'){ // デモ：件名・場所・メモだけを範囲に反映
         if (u.rrule) rules[u.recurringEventId] = u.rrule;
-        events = events.map(e => inSeries(e, u, u.scope) ? Object.assign({}, e, { title:u.title, location:u.location, description:u.description, calendarId:u.calendarId }) : e);
+        events = events.map(e => inSeries(e, u, u.scope) ? Object.assign({}, e, { title:u.title, location:u.location, description:u.description, calendarId:u.calendarId }, u.attachments ? { attachments:u.attachments } : {}) : e);
         return u.id;
       }
       delete u.scope; delete u.rrule;
