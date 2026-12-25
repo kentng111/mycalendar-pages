@@ -50,7 +50,13 @@
   /* メイン */
   #main{flex:1;display:flex;flex-direction:column;min-width:0}
   #toolbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
-  #toolbar .title{display:none}
+  /* 今見ている年月の見出し（押すと日付へ移動） */
+  #title{flex:none;display:inline-flex;align-items:baseline;gap:7px;border:none;background:none;color:var(--text);padding:0 6px;border-radius:7px;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums}
+  #title:hover{background:color-mix(in srgb, var(--accent) 12%, transparent)}
+  #title .ty{font-size:15px;font-weight:600;color:var(--muted)}
+  #title .tm{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  #title .ts{font-size:14px;font-weight:600}
+  #title .tw{font-size:11px;color:var(--muted)}
   .btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 11px}
   .btn:hover{background:#f3f2ef}
   .seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto}
@@ -77,6 +83,8 @@
   .hid-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;font-size:9.5px;padding:0 3px;line-height:15px}
   .wk-head .d .dow{font-size:11px;color:var(--muted)}
   .wk-head .d .num{font-size:18px;font-weight:500;line-height:1.3}
+  .wk-head .d .num small{font-size:.75em}
+  .wk-head .d.today .num small{display:none}
   .wk-head .d.today .num{color:#fff;background:var(--today);border-radius:50%;width:30px;height:30px;line-height:30px;display:inline-block}
   .wk-head .d.sun .dow,.wk-head .d.hol .dow{color:var(--sun)}
   .wk-head .d.sat .dow{color:var(--sat)}
@@ -120,6 +128,7 @@
   .mo-grid{flex:1;display:block;overflow:auto;overscroll-behavior:contain}
   .mo-row{display:flex;height:var(--morow)}
   .mo-side{flex:none;width:var(--mog,30px);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:5px;background:var(--panel);border-right:var(--lw) solid var(--line2);border-bottom:var(--lw) solid var(--line2);color:var(--muted);line-height:1.1;overflow:hidden}
+  .mc.first .n{font-weight:700;font-size:14px}
   .mo-side b{font-size:12px;color:var(--text)} .mo-side.alt{background:var(--alt)} .mo-side span{font-size:9.5px}
   .mo-week{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--morow)}
   .mbar{position:absolute;height:21px;margin:0;z-index:2}
@@ -346,7 +355,12 @@
     #toolbar .ib{padding:5px 5px !important}
     .nt{display:none}
     .pcOnly{display:none !important}
-    #presetChips{order:5;flex:0 0 100%;margin:2px 0 0;padding-bottom:2px}
+    /* 2段目：年月の見出し＋表示セットのチップ */
+    #toolbar::after{content:'';order:3;flex:0 0 100%;height:0}
+    #title{order:4;padding:0 4px;gap:5px}
+    #title .ty{font-size:13px} #title .tm{font-size:20px} #title .ts{font-size:13px} #title .tw,#title.cross .ts{display:none}
+    .mc.first .n{font-size:12px;padding:0 2px 2px 4px;letter-spacing:-.03em}
+    #presetChips{order:5;margin:0}
     .wk-head .d .num{font-size:15px}
     .wk-head .d.today .num{width:24px;height:24px;line-height:24px}
     .wk-head .d .rk{font-size:8px}
@@ -369,7 +383,7 @@
       <button class="btn" id="prevBtn">‹</button>
       <button class="btn" id="nextBtn">›</button>
       <button class="btn ib" id="miniBtn" title="日付へ移動（g）" aria-label="日付へ移動" style="display:inline-flex;align-items:center;padding:5px 8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
-      <span class="title" id="title"></span>
+      <button id="title" title="日付へ移動（g）"></button>
       <div id="presetChips"></div>
       <div class="seg">
         <button data-v="day">日</button>
@@ -409,7 +423,7 @@
     <div id="presetBar" class="pbar"></div>
     <div class="hint" style="margin-bottom:8px">上のチップで、設定するセットを選びます（トップバーのチップと連動します）。以下はすべて、選んだセットごとに保存されます。</div>
     <h3>このセットに含めるカレンダー</h3>
-    <div class="hint" style="margin-bottom:6px">チェック＝このセットで表示／スライダー＝予定の濃さ（左ほど半透明）／1つ目の色＝カレンダーの色（全セット共通）／2つ目の色＝予定の枠の色（セットごと、↺で戻す）／鍵＝このアプリで編集できないようにする（全セット共通）</div>
+    <div class="hint" style="margin-bottom:6px">チェック＝このセットで表示／スライダー＝予定の濃さ（左ほど半透明）／1つ目の色＝カレンダーの色（全セット共通）／2つ目の色＝予定の枠の色（セットごと、↺で戻す）／鍵＝このセットを選んでいる間、このアプリで編集できないようにする（セットごと）</div>
     <div id="calList"></div>
     <h3>表示の設定</h3>
     <label class="opt"><input type="checkbox" id="optHideDone"> チェック済みを隠す</label>
@@ -418,7 +432,7 @@
     <label class="opt"><input type="checkbox" id="optFrameOn"> 予定に枠をつける</label>
     <div class="opt-sel"><span>枠の色</span><input type="color" id="optFrame"></div>
     <div class="opt-sel"><span>枠の幅（px）</span><input type="number" class="numin" id="optFrameW" min="0.5" max="10" step="0.5"></div>
-    <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、そのカレンダーはこのアプリ上で編集できなくなります。</div>
+    <div class="hint">カレンダーごとの枠の色は、カレンダー一覧の2つ目の色で設定（↺で戻す）。🔓を押すと、このセットを選んでいる間、そのカレンダーは編集できなくなります（ロックの組み合わせはセットごとに保存）。</div>
     <label class="opt"><input type="checkbox" id="optWe"> 土日の背景色をつける</label>
     <div class="opt-sel"><span>土曜の背景色</span><input type="color" id="optSatBg"></div>
     <div class="opt-sel"><span>日曜・祝日の背景色</span><input type="color" id="optSunBg"></div>
@@ -473,7 +487,7 @@
     <section><h4>画面の切り替え</h4><ul>
       <li>右上の「日・週・月・一覧」で表示を切り替え</li>
       <li>「‹ ›」で前後へ、「今日」で今日に戻る</li>
-      <li>カレンダーのアイコンで日付を選んで移動（月名を押すと月を選べる）</li>
+      <li>カレンダーのアイコンで日付を選んで移動（月名を押すと月を選べる）。左上の年月を押しても同じ</li>
       <li>上のチップ（表示セット）で、表示するカレンダーの組み合わせを切り替え</li>
     </ul></section>
     <section><h4>予定を追加する</h4><ul>
@@ -496,7 +510,7 @@
     </ul></section>
     <section><h4>見た目と表示セット</h4><ul>
       <li>右上の歯車 → 設定</li>
-      <li>「表示セット」：表示するカレンダーを選んでセットとして保存</li>
+      <li>「表示セット」：表示するカレンダーを選んでセットとして保存。鍵のロックもセットごとに変えられる</li>
       <li>「色・外観」：カレンダーごと・件名の言葉ごとの色、テーマ（ライト／ダーク）</li>
       <li>色の設定もこのアプリだけのもの。Googleカレンダーの色は変わらない</li>
     </ul></section>
@@ -857,7 +871,7 @@ function styleFor(ev, soft){
   return `${opSt(ev)}${frameSt(ev)}background:${c};color:${textColor(c)}`;
 }
 const calById = id => state.calendars.find(c => c.id === id);
-// アプリ上でロックしたカレンダーは、書き込み可能でも編集できない
+// アプリ上でロックしたカレンダーは、書き込み可能でも編集できない（settings.locked は選択中のセットの分）
 const isLocked = c => !!c && (state.settings.locked || []).includes(c.id);
 const canWrite = c => !!c && !!c.writable && !isLocked(c);
 // 予定の枠の色：カレンダーごとの設定 → 全体の設定 → なし
@@ -919,7 +933,7 @@ let saveTimer;
 const cloneO = o => JSON.parse(JSON.stringify(o || {}));
 // 今の透明度を、選択中のセット（なければ「すべて」）に記録する
 // セットごとに保存する設定
-const SET_KEYS = ['view','hideDone','hourStart','hourEnd','frameOn','frameColor','frameWidth','weekendOn','satBg','sunBg'];
+const SET_KEYS = ['view','hideDone','hourStart','hourEnd','frameOn','frameColor','frameWidth','weekendOn','satBg','sunBg','locked'];
 function syncOpacity(){
   const a = activePreset();
   const cfg = {}; SET_KEYS.forEach(k => cfg[k] = state.settings[k]);
@@ -998,22 +1012,24 @@ function render(){
   renderTitle();
   if (state.view === 'month') renderMonth(); else if (state.view === 'agenda') renderAgenda(); else renderDays();
 }
+// 見出し：年は小さく、月は大きく。週が月をまたぐときは「12–1月」のように両方の月を出す
 function renderTitle(){
-  const el = document.getElementById('title');
-  const c = state.cursor;
-  if (state.view === 'day'){
-    el.textContent = `${c.getFullYear()}年${c.getMonth()+1}月${c.getDate()}日（${DOW[c.getDay()]}）`;
-  } else if (state.view === 'week'){
+  const c = state.cursor, Y = d => d.getFullYear(), M = d => d.getMonth() + 1;
+  const ym = (y, m) => `<span class="ty">${y}年</span><span class="tm">${m}月</span>`;
+  const sub = t => `<span class="ts">${t}</span>`;
+  let h;
+  if (state.view === 'day') h = ym(Y(c), M(c)) + sub(`${c.getDate()}日（${DOW[c.getDay()]}）`);
+  else if (state.view === 'week'){
     const s = startOfWeek(c), e = addDays(s,6);
-    el.textContent = (s.getMonth() === e.getMonth()
-      ? `${s.getFullYear()}年${s.getMonth()+1}月 ${s.getDate()}–${e.getDate()}日`
-      : `${s.getFullYear()}年${s.getMonth()+1}月${s.getDate()}日 – ${e.getMonth()+1}月${e.getDate()}日`)
-      + (state.settings.weekNum ? `（第${weekNo(s)}週）` : '');
-  } else if (state.view === 'agenda'){
-    el.textContent = `${c.getMonth()+1}月${c.getDate()}日 から`;
-  } else {
-    el.textContent = `${c.getFullYear()}年${c.getMonth()+1}月`;
+    if (M(s) === M(e)) h = ym(Y(s), M(s)) + sub(`${s.getDate()}–${e.getDate()}日`);
+    else h = ym(Y(s) === Y(e) ? Y(s) : `${Y(s)}–${Y(e)}`, `${M(s)}–${M(e)}`) + sub(`${M(s)}/${s.getDate()}–${M(e)}/${e.getDate()}`);
+    if (state.settings.weekNum) h += `<span class="tw">第${weekNo(s)}週</span>`;
   }
+  else if (state.view === 'agenda') h = ym(Y(c), M(c)) + sub(`${c.getDate()}日から`);
+  else h = ym(Y(c), M(c));
+  const el = document.getElementById('title');
+  el.innerHTML = h;
+  el.classList.toggle('cross', state.view === 'week' && M(startOfWeek(c)) !== M(addDays(startOfWeek(c),6))); // スマホでは日付の範囲を省く
 }
 
 function holidays(){
@@ -1058,7 +1074,7 @@ function renderDays(){
   let h = `<div class="wk-head" style="${cols}"><div class="wn">${n === 7 && state.settings.weekNum ? 'W' + weekNo(ws) : ''}${state.revealHours ? '<button class="hid-back" data-hidback="1" title="表示範囲を元に戻す">戻す</button>' : ''}</div>`;
   days.forEach(d => {
     const cls = ['d', ymd(d)===fd?'foc':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':''].join(' ');
-    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${rkHtml(d)}${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}${hidMk(evs, d, hS, hE)}</div>`;
+    h += `<div class="${cls}" data-goto="${ymd(d)}"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${n === 7 && d.getDate() === 1 ? `<small>${d.getMonth()+1}/</small>` : ''}${d.getDate()}</div>${rkHtml(d)}${hol.has(ymd(d))?`<div class="hname">${esc(hol.get(ymd(d)))}</div>`:''}${hidMk(evs, d, hS, hE)}</div>`;
   });
   h += `</div>`;
 
@@ -1194,7 +1210,7 @@ function renderMonth(){
       const avail = Math.max(0, cap - L);
       const extra = hiddenBar[k];
       const MAX = (list.length + extra > avail) ? Math.max(0, avail - 1) : list.length;
-      const cls = ['mc', d.getMonth()%2?'alt':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
+      const cls = ['mc', d.getMonth()%2?'alt':'', d.getDate()===1?'first':'', sameDay(d,today)?'today':'', d.getDay()===0?'sun':'', d.getDay()===6?'sat':'', hol.has(ymd(d))?'hol':'', weCls(d, hol.has(ymd(d)))].join(' ');
       const lbl = d.getDate() === 1 ? `${d.getMonth()+1}/1` : d.getDate();
       h += `<div class="${cls}" data-cell="${ymd(d)}"><span class="n" data-goto="${ymd(d)}">${lbl}</span>${rkHtml(d)}${hol.has(ymd(d)) ? `<span class="hn">${esc(hol.get(ymd(d)))}</span>` : ''}<div style="height:${L*21}px"></div>`;
       list.slice(0,MAX).forEach(e => {
@@ -1232,7 +1248,7 @@ function onMoScroll(){
     if (!g || state.view !== 'month' || !moRange) return;
     const R = rowPx();
     const idx = Math.floor(g.scrollTop / R + 0.5);
-    const mid = addDays(moRange.s, (idx+1)*7 + 3);
+    const mid = addDays(moRange.s, (idx+2)*7 + 3);
     if (mid.getMonth() !== state.cursor.getMonth() || mid.getFullYear() !== state.cursor.getFullYear()){
       state.cursor = mid; renderTitle();
     }
@@ -1257,6 +1273,11 @@ function activePreset(){
 function migratePresets(){
   const pr = state.settings.presets || [];
   pr.forEach(p => { if (!p.id) p.id = newPresetId(); });
+  // ロックは以前は全セット共通だった：まだ持っていないセットには、共通だったロックを引き継ぐ
+  const L = state.settings.locked || [];
+  pr.forEach(p => { p.cfg = p.cfg || {}; if (!p.cfg.locked) p.cfg.locked = L.slice(); });
+  state.settings.cfgAll = state.settings.cfgAll || {};
+  if (!state.settings.cfgAll.locked) state.settings.cfgAll.locked = L.slice();
   if (state.settings.activeSet === undefined){
     const h = JSON.stringify([...state.settings.hidden].sort());
     const p = state.settings.hidden.length ? pr.find(p => JSON.stringify([...(p.hidden || [])].sort()) === h) : null;
@@ -1326,7 +1347,7 @@ function renderSide(){
       <input type="color" data-col="${esc(c.id)}" value="${calColor(c.id)}" title="カレンダーの色">
       <input type="color" data-frm="${esc(c.id)}" value="${(state.settings.frames||{})[c.id] || (state.settings.frameOn ? state.settings.frameColor : calColor(c.id))}" title="予定の枠の色">
       <button class="x" data-frmreset="${esc(c.id)}" title="枠の色を戻す" style="padding:0 2px;${(state.settings.frames||{})[c.id] ? '' : 'visibility:hidden'}">↺</button>
-      <button class="x" data-lock="${esc(c.id)}" title="${isLocked(c) ? 'ロック解除' : 'このアプリで編集できないようにする'}" style="padding:0 2px;${isLocked(c) ? '' : 'opacity:.35'}">${isLocked(c) ? '🔒' : '🔓'}</button>
+      <button class="x" data-lock="${esc(c.id)}" title="${isLocked(c) ? 'ロック解除' : 'このセットでは編集できないようにする'}" style="padding:0 2px;${isLocked(c) ? '' : 'opacity:.35'}">${isLocked(c) ? '🔒' : '🔓'}</button>
     </div>`;
   }).join('');
   document.getElementById('calList').innerHTML = shown;
@@ -2535,8 +2556,10 @@ bothOn('click', async e => {
   if (pd !== undefined){
     const p = state.settings.presets[+pd];
     if (!p || !(await uiConfirm(`セット「${p.name}」を削除しますか？`, '削除', true))) return;
-    if (state.settings.activeSet === p.id) state.settings.activeSet = null;
-    state.settings.presets.splice(+pd, 1); renderSide(); saveSettingsSoon(); return;
+    if (state.settings.activeSet === p.id){ // 選択中のセットを消したら、ロックは「すべて」のものに戻す
+      state.settings.activeSet = null; state.settings.locked = ((state.settings.cfgAll || {}).locked || []).slice();
+    }
+    state.settings.presets.splice(+pd, 1); renderSide(); render(); saveSettingsSoon(); return;
   }
   if (e.target.dataset.presave){
     const name = ((await uiPrompt('セットの名前（例：仕事、プライベート）')) || '').trim();
@@ -2618,7 +2641,7 @@ function renderMini(){
   h += `</div><div class="mf"><button class="btn" data-mtoday="1">今日</button><button class="btn" data-mclose="1">閉じる</button></div>`;
   box.innerHTML = h;
 }
-document.getElementById('miniBtn').onclick = () => miniOpen() ? closeMini() : openMini();
+document.getElementById('title').onclick = document.getElementById('miniBtn').onclick = () => miniOpen() ? closeMini() : openMini();
 document.getElementById('miniBg').addEventListener('click', e => {
   if (e.target.id === 'miniBg' || e.target.closest('[data-mclose]')){ closeMini(); return; }
   const t = e.target.closest('[data-mn],[data-mm],[data-mmon],[data-mday],[data-mtoday]');
